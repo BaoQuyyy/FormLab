@@ -1,0 +1,66 @@
+name: Build FormLab iOS IPA (Unsigned)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-ios-unsigned:
+    name: Build Unsigned IPA on macOS
+    runs-on: macos-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Capacitor dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Generate & sync iOS project
+        run: |
+          if [ ! -d "ios" ]; then
+            npx cap add ios
+          fi
+          npx cap sync ios
+
+      - name: Inject required iOS camera/video permissions (Info.plist)
+        run: |
+          PLIST="ios/App/App/Info.plist"
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string FormLab cần quyền camera để phân tích tư thế tập và đếm rep trực tiếp." "$PLIST" || /usr/libexec/PlistBuddy -c "Set :NSCameraUsageDescription FormLab cần quyền camera để phân tích tư thế tập và đếm rep trực tiếp." "$PLIST"
+          # Required by iOS WKWebView when selecting/capturing video even with audio:false (ionic-team/capacitor#6406)
+          /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string Quyền dự phòng của iOS WKWebView khi quay hoặc chọn video tập luyện." "$PLIST" || /usr/libexec/PlistBuddy -c "Set :NSMicrophoneUsageDescription Quyền dự phòng của iOS WKWebView khi quay hoặc chọn video tập luyện." "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string FormLab cần quyền thư viện để tải video MP4/MOV lên phân tích." "$PLIST" || /usr/libexec/PlistBuddy -c "Set :NSPhotoLibraryUsageDescription FormLab cần quyền thư viện để tải video MP4/MOV lên phân tích." "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryAddUsageDescription string FormLab cần quyền lưu video hoặc dữ liệu xuất." "$PLIST" || /usr/libexec/PlistBuddy -c "Set :NSPhotoLibraryAddUsageDescription FormLab cần quyền lưu video hoặc dữ liệu xuất." "$PLIST"
+
+      - name: Build unsigned .app (xcodebuild)
+        run: |
+          cd ios/App
+          if [ -d "App.xcworkspace" ]; then
+            xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" clean build
+          else
+            xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" clean build
+          fi
+
+      - name: Package Payload/App.app into FormLab-unsigned.ipa
+        run: |
+          APP_PATH=$(find ios/App/build -name "App.app" -type d | head -n 1)
+          test -n "$APP_PATH"
+          mkdir -p dist/Payload
+          cp -R "$APP_PATH" dist/Payload/
+          cd dist
+          zip -r FormLab-unsigned.ipa Payload
+          ls -lh FormLab-unsigned.ipa
+
+      - name: Upload FormLab-unsigned.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FormLab-unsigned-ipa
+          path: dist/FormLab-unsigned.ipa
+          if-no-files-found: error
