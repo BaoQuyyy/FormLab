@@ -1,0 +1,90 @@
+name: Build FormLab iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "package.json"
+      - "package-lock.json"
+      - "public/**"
+      - "src/**"
+      - "vite.config.js"
+      - "formlab_ios_ipa_kit/**"
+      - ".github/workflows/build-ios-ipa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Build web app
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+
+      - name: Prepare Capacitor iOS project
+        working-directory: formlab_ios_ipa_kit
+        run: |
+          npm install --no-audit --no-fund
+          rsync -a --delete ../dist/ www/
+          npx cap add ios
+          npx cap sync ios
+
+      - name: Set iOS camera and photo permissions
+        working-directory: formlab_ios_ipa_kit
+        run: |
+          python3 - <<'PY'
+          import plistlib
+          from pathlib import Path
+
+          path = Path("ios/App/App/Info.plist")
+          with path.open("rb") as file:
+              info = plistlib.load(file)
+          info.update({
+              "NSCameraUsageDescription": "FormLab uses the camera to analyze exercise form.",
+              "NSMicrophoneUsageDescription": "FormLab uses the microphone only when recording video with audio.",
+              "NSPhotoLibraryUsageDescription": "FormLab lets you select a workout video for analysis.",
+              "NSPhotoLibraryAddUsageDescription": "FormLab can save recorded workout videos to your photo library.",
+          })
+          with path.open("wb") as file:
+              plistlib.dump(info, file)
+          PY
+
+      - name: Archive unsigned iOS app
+        working-directory: formlab_ios_ipa_kit
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/FormLab.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            archive
+
+      - name: Package IPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          ditto "$RUNNER_TEMP/FormLab.xcarchive/Products/Applications/App.app" "$RUNNER_TEMP/ipa/Payload/App.app"
+          cd "$RUNNER_TEMP/ipa"
+          ditto -c -k --sequesterRsrc --keepParent Payload FormLab-unsigned.ipa
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: FormLab-unsigned-ipa
+          path: ${{ runner.temp }}/ipa/FormLab-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
