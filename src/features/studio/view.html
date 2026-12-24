@@ -1,0 +1,165 @@
+<section id="view-studio" class="view-panel max-w-[1160px] mx-auto space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="pill-track" id="liftPill" role="tablist" aria-label="Chọn bài tập">
+          <span class="pill-thumb" id="liftThumb" aria-hidden="true"></span>
+          <button type="button" data-lift="squat" class="pill-btn active px-3.5 py-1.5 text-[12.5px]">Squat</button>
+          <button type="button" data-lift="deadlift" class="pill-btn px-3.5 py-1.5 text-[12.5px]">Deadlift</button>
+          <button type="button" data-lift="bench" class="pill-btn px-3.5 py-1.5 text-[12.5px]">Bench Press</button>
+          <button type="button" data-lift="lat" class="pill-btn px-3.5 py-1.5 text-[12.5px]">Lat Pulldown</button>
+        </div>
+
+        <div class="pill-track" id="modePill" role="group" aria-label="Chế độ hiển thị">
+          <span class="pill-thumb" id="modeThumb" aria-hidden="true"></span>
+          <button type="button" data-mode="split" class="pill-btn active px-3 py-1 text-[12px]">Song song</button>
+          <button type="button" data-mode="video" class="pill-btn px-3 py-1 text-[12px]">Video</button>
+          <button type="button" data-mode="anatomy" class="pill-btn px-3 py-1 text-[12px]">Giải phẫu</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-end justify-between gap-2 px-1">
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 id="studioTitle" class="text-[26px] sm:text-[28px] font-semibold tracking-[-0.03em] text-ink">Barbell Back Squat</h1>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-black/[0.045] text-sec">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Dữ liệu mẫu
+            </span>
+          </div>
+          <p id="studioInlineCue" class="text-[14px] text-sec mt-1"></p>
+        </div>
+        <span id="studioMeta" class="text-[12px] text-mut"></span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start">
+        <!-- Studio Media Stage Card -->
+        <div class="apple-card p-4 sm:p-5 space-y-4 min-w-0">
+          <div id="studioStageGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div id="studioVideoPane" class="relative rounded-[18px] bg-[#F5F5F7] overflow-hidden flex flex-col justify-between min-h-[300px]">
+              <div class="flex items-center justify-between px-3.5 pt-3 text-[11.5px] font-medium text-sec">
+                <span id="studioPhaseTxt">Chuẩn bị</span>
+                <span id="studioAngleTxt" class="tabular-nums font-semibold text-ink">175°</span>
+              </div>
+              <div class="relative flex-1 flex items-center justify-center px-2 py-1 min-h-[260px]">
+                <img id="studioPoster" alt="Ảnh minh họa bài tập" class="max-h-[300px] w-auto object-contain rounded-xl" />
+                <video id="studioVideo" playsinline muted loop preload="metadata" class="hidden max-h-[300px] w-auto object-contain rounded-xl"></video>
+              </div>
+              <div class="flex items-center justify-between gap-2 px-3.5 pb-3 text-[11px] text-mut">
+                <span id="studioJointTxt">Góc gối</span>
+                <button type="button" id="studioJumpUploadBtn" class="font-medium text-ink underline underline-offset-2">Tải video thật</button>
+              </div>
+            </div>
+
+            <div id="studioAnatomyPane" class="relative rounded-[18px] bg-[#F5F5F7] overflow-hidden flex flex-col justify-between min-h-[300px]">
+              <div class="flex items-center justify-between px-3.5 pt-3 text-[11.5px] font-medium text-sec">
+                <span>Cơ tác động</span>
+                <span class="text-mut">Start / Peak</span>
+              </div>
+              <div class="flex-1 flex items-center justify-center p-3 min-h-[260px]">
+                <img id="studioAnatomyImg" alt="Ảnh giải phẫu cơ tác động" class="max-h-[280px] w-full object-contain rounded-xl" />
+              </div>
+              <div id="studioMuscleTxt" class="px-3.5 pb-3 text-[11px] text-sec leading-snug"></div>
+            </div>
+          </div>
+
+          <!-- Precision Scrubber & Controls -->
+          <div class="space-y-3 pt-1">
+            <input type="range" id="studioScrub" min="0" max="1000" value="0" class="apple-range" aria-label="Tua khung hình" />
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div id="studioMarkers" class="flex flex-wrap items-center gap-1.5"></div>
+              <span id="studioFrameTxt" class="text-[11.5px] text-mut tabular-nums">Khung 0 / 350 · 0.0 / 14.0s</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-black/[0.06]">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="stepBackBtn" class="tonal-btn px-3 py-1.5 text-[12px]">−1f</button>
+                <button type="button" id="playToggleBtn" class="primary-btn px-4 py-1.5 text-[12px]">Phát</button>
+                <button type="button" id="stepFwdBtn" class="tonal-btn px-3 py-1.5 text-[12px]">+1f</button>
+                <button type="button" id="loopABtn" class="tonal-btn px-3 py-1.5 text-[12px]">Đặt A</button>
+                <button type="button" id="loopBBtn" class="tonal-btn px-3 py-1.5 text-[12px]">Đặt B</button>
+                <button type="button" id="studioMirrorBtn" class="tonal-btn px-3 py-1.5 text-[12px]">Lật gương</button>
+              </div>
+              <div class="flex items-center gap-1" id="speedGroup">
+                <button type="button" data-spd="0.25" class="tonal-btn px-2 py-1 text-[11px]">0.25×</button>
+                <button type="button" data-spd="0.5" class="tonal-btn px-2 py-1 text-[11px]">0.5×</button>
+                <button type="button" data-spd="1" class="tonal-btn active px-2 py-1 text-[11px]">1×</button>
+                <button type="button" data-spd="1.5" class="tonal-btn px-2 py-1 text-[11px]">1.5×</button>
+                <button type="button" data-spd="2" class="tonal-btn px-2 py-1 text-[11px]">2×</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Studio Score & Coaching Sidebar -->
+        <aside class="apple-card p-6 space-y-5">
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-[0.05em] text-mut">Điểm form</div>
+            <div class="flex items-baseline justify-between gap-2 mt-1">
+              <div class="flex items-baseline gap-1">
+                <span id="studioScore" class="text-[44px] leading-none font-semibold tracking-[-0.04em] tabular-nums text-ink">92</span>
+                <span class="text-[15px] text-mut">/100</span>
+              </div>
+              <span id="studioStatusBadge" class="px-2.5 py-1 rounded-full text-[11.5px] font-semibold bg-emerald-50 text-emerald-700">Đạt chuẩn</span>
+            </div>
+            <p id="studioObs" class="text-[13px] text-sec leading-relaxed mt-3"></p>
+          </div>
+
+          <div class="pt-4 border-t border-black/[0.06] space-y-1.5">
+            <div class="text-[11px] font-semibold uppercase tracking-[0.05em] text-mut mb-2">Kịch bản kiểm tra</div>
+            <div id="faultList" class="space-y-1"></div>
+          </div>
+
+          <div class="pt-4 border-t border-black/[0.06] space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[12px] text-sec">Tỷ lệ đòn</span>
+              <div class="inline-flex p-0.5 rounded-full bg-black/[0.05]" id="propGroup">
+                <button type="button" data-prop="short" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium text-sec">Ngắn</button>
+                <button type="button" data-prop="avg" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white text-ink shadow-sm">Vừa</button>
+                <button type="button" data-prop="long" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium text-sec">Dài</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[12px] tabular-nums">
+              <span id="gaugeLabel" class="text-sec">Độ sâu gối</span>
+              <span id="gaugeVal" class="font-semibold text-ink">175°</span>
+            </div>
+            <div class="relative h-2 rounded-full bg-black/[0.06] overflow-hidden">
+              <div id="gaugeZone" class="absolute top-0 bottom-0 bg-emerald-500/35 rounded-full"></div>
+              <div id="gaugeDot" class="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-ink shadow-sm transition-all duration-150"></div>
+            </div>
+            <div class="flex items-center justify-between text-[10.5px] text-mut tabular-nums">
+              <span id="gaugeMin">60°</span>
+              <span id="gaugeTarget">Mục tiêu 60°–100°</span>
+              <span id="gaugeMax">180°</span>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-black/[0.06] space-y-1.5">
+            <div class="text-[11px] font-semibold uppercase tracking-[0.05em] text-accent">Gợi ý sửa ngay</div>
+            <p id="studioCue" class="text-[13px] font-medium text-ink leading-relaxed"></p>
+            <div id="ptNoteWrap" class="hidden pt-2">
+              <label for="ptNoteInput" class="block text-[10.5px] text-mut mb-1">Ghi chú của PT (lưu cục bộ)</label>
+              <textarea id="ptNoteInput" rows="2" placeholder="Nhắc thêm cho học viên ở buổi sau..." class="apple-input w-full px-3 py-2 text-[12px]"></textarea>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-black/[0.06] space-y-2.5">
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="studioWt" class="block text-[10px] text-mut mb-1 pl-1">Tạ (kg)</label>
+                <input id="studioWt" type="number" min="0" max="400" step="2.5" value="70" class="apple-input w-full px-2.5 py-2 text-[12px] tabular-nums" />
+              </div>
+              <div>
+                <label for="studioRpe" class="block text-[10px] text-mut mb-1 pl-1">RPE</label>
+                <select id="studioRpe" class="apple-input w-full px-2 py-2 text-[12px] tabular-nums">
+                  <option>6</option><option>7</option><option selected>8</option><option>9</option><option>10</option>
+                </select>
+              </div>
+              <div>
+                <label for="studioPain" class="block text-[10px] text-mut mb-1 pl-1">Đau</label>
+                <select id="studioPain" class="apple-input w-full px-2 py-2 text-[12px]">
+                  <option>Không</option><option>Gối</option><option>Lưng dưới</option><option>Vai</option><option>Khuỷu</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" id="saveStudioBtn" class="primary-btn w-full min-h-[42px] text-[13px]">Lưu set vào Nhật ký</button>
+          </div>
+        </aside>
+      </div>
+    </section>

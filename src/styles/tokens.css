@@ -1,0 +1,15 @@
+/* FormLab Apple-inspired design tokens (extracted for Vite/PostCSS reuse) */
+:root {
+  --bg: #F5F5F7;
+  --surface: #FFFFFF;
+  --ink: #1D1D1F;
+  --ink-sec: #6E6E73;
+  --ink-mut: #86868B;
+  --accent: #C93B2B;
+  --ok: #248A3D;
+  --warn: #D97706;
+  --fill: rgba(0, 0, 0, 0.045);
+  --fill-hover: rgba(0, 0, 0, 0.08);
+  --ease-apple: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
+}

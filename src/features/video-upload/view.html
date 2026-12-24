@@ -1,0 +1,109 @@
+<section id="view-video" class="hidden view-panel max-w-[1160px] mx-auto space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3 px-1">
+        <div>
+          <h1 class="text-[26px] font-semibold tracking-[-0.03em] text-ink">Phân tích video tải lên</h1>
+          <p class="text-[14px] text-sec mt-1">Tải video MP4/MOV từ máy — dùng chung bộ lọc 1€ Filter &amp; AdaptiveRepCounter như Camera trực tiếp.</p>
+        </div>
+        <span id="mpSideBadge" class="px-3 py-1 rounded-full bg-black/[0.045] text-sec text-[11.5px] font-medium">Tự chọn bên rõ nhất</span>
+      </div>
+
+      <div id="videoErrBox" class="hidden rounded-2xl bg-red-50 text-red-700 px-4 py-3 text-[13px] flex items-center justify-between gap-2">
+        <span id="videoErrTxt"></span>
+        <button type="button" id="dismissVidErr" class="text-xs font-semibold underline">Đóng</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start">
+        <div class="apple-card p-5 space-y-4 min-w-0">
+          <div class="relative rounded-[18px] overflow-hidden bg-[#0B0B0D] min-h-[340px] flex items-center justify-center">
+            <video id="userVideo" playsinline controls class="w-full max-h-[440px] object-contain block"></video>
+            <canvas id="mpOverlay" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+            <span id="mpLiveBadge" class="hidden absolute top-3.5 right-3.5 px-3 py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-[12px] font-semibold tabular-nums">--° · Rep 0</span>
+            <div id="vidEmpty" class="absolute inset-0 bg-[#F5F5F7] flex flex-col items-center justify-center text-center px-6 gap-3">
+              <span class="w-12 h-12 rounded-full bg-white flex items-center justify-center" style="box-shadow: var(--elev-pill);">
+                <i data-lucide="upload" class="w-5 h-5 text-ink"></i>
+              </span>
+              <p class="text-[14px] font-semibold text-ink">Chọn video MP4 hoặc MOV</p>
+              <p class="text-[12.5px] text-sec max-w-xs">Video được xử lý ngay trên trình duyệt, không rời khỏi máy của bạn.</p>
+              <label for="vidFileInput" class="primary-btn px-5 py-2 text-[12.5px] cursor-pointer">Chọn tệp video</label>
+              <input id="vidFileInput" type="file" accept="video/*" class="sr-only" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="vidFileInput" class="tonal-btn px-3.5 py-2 text-[12px] cursor-pointer">Đổi video</label>
+              <button type="button" id="startMpBtn" disabled class="primary-btn px-4 py-2 text-[12.5px]">Bắt đầu quét AI</button>
+              <button type="button" id="stopMpBtn" class="hidden tonal-btn px-3.5 py-2 text-[12px]">Dừng</button>
+            </div>
+            <span id="mpStatus" class="text-[12px] text-sec tabular-nums">Chưa có video.</span>
+          </div>
+
+          <div class="relative h-48 pt-2">
+            <canvas id="mpChart"></canvas>
+          </div>
+        </div>
+
+        <aside class="apple-card p-6 space-y-5">
+          <div>
+            <label for="vidLift" class="block text-[10px] text-mut mb-1 pl-1">Bài tập trong video</label>
+            <select id="vidLift" class="apple-input w-full px-3 py-2 text-[12.5px]">
+              <option value="squat">Squat (gối)</option>
+              <option value="deadlift">Deadlift (hông)</option>
+              <option value="bench">Bench Press (khuỷu)</option>
+              <option value="lat">Lat Pulldown (khuỷu)</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-4 border-t border-black/[0.06]">
+            <div>
+              <div class="text-[11px] text-mut">Góc</div>
+              <div id="mpAngle" class="text-[24px] font-semibold tabular-nums text-ink">--°</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-mut">Rep</div>
+              <div id="mpReps" class="text-[24px] font-semibold tabular-nums text-ink">0</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-mut">Điểm TB</div>
+              <div id="mpScore" class="text-[24px] font-semibold tabular-nums text-ink">--</div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-black/[0.06]">
+            <div class="text-[11px] font-semibold uppercase tracking-[0.05em] text-mut mb-2">Chi tiết từng rep</div>
+            <div class="overflow-x-auto max-h-48 overflow-y-auto">
+              <table class="w-full text-[11.5px] tabular-nums">
+                <thead class="text-mut border-b border-black/[0.06]">
+                  <tr>
+                    <th class="text-left py-1 px-1.5 font-medium">#</th>
+                    <th class="text-right py-1 px-1.5 font-medium">Min</th>
+                    <th class="text-right py-1 px-1.5 font-medium">Max</th>
+                    <th class="text-right py-1 px-1.5 font-medium">Giây</th>
+                    <th class="text-right py-1 px-1.5 font-medium">Đánh giá</th>
+                  </tr>
+                </thead>
+                <tbody id="repTableBody" class="divide-y divide-black/[0.04]">
+                  <tr><td colspan="5" class="py-4 text-center text-mut">Chưa có rep nào</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-black/[0.06] space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="mpWeight" class="block text-[10px] text-mut mb-1 pl-1">Tạ (kg)</label>
+                <input id="mpWeight" type="number" min="0" max="400" step="2.5" value="60" class="apple-input w-full px-2.5 py-2 text-[12px] tabular-nums" />
+              </div>
+              <div>
+                <label for="mpRpe" class="block text-[10px] text-mut mb-1 pl-1">RPE</label>
+                <select id="mpRpe" class="apple-input w-full px-2.5 py-2 text-[12px] tabular-nums">
+                  <option>6</option><option>7</option><option selected>8</option><option>9</option><option>10</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" id="saveMpBtn" disabled class="primary-btn w-full min-h-[42px] text-[13px]">Lưu kết quả vào Nhật ký</button>
+          </div>
+        </aside>
+      </div>
+    </section>

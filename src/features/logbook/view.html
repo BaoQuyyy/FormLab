@@ -1,0 +1,85 @@
+<section id="view-log" class="hidden view-panel max-w-[1160px] mx-auto space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3 px-1">
+        <div>
+          <h1 class="text-[26px] font-semibold tracking-[-0.03em] text-ink">Nhật ký tập luyện</h1>
+          <p id="logPlanSyncTxt" class="text-[14px] text-sec mt-1 tabular-nums">Theo dõi điểm form AI và khối lượng tập cục bộ.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="logJumpPlanBtn" class="tonal-btn px-3.5 py-1.5 text-[12px]">Mở Lịch tập</button>
+          <button type="button" id="csvBtn" class="primary-btn px-4 py-1.5 text-[12px]">Xuất CSV</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+        <div class="apple-card px-5 py-4">
+          <div class="text-[11px] text-mut">Tổng set</div>
+          <div id="kpiTotal" class="text-[28px] font-semibold tabular-nums tracking-[-0.03em] text-ink mt-1">0</div>
+        </div>
+        <div class="apple-card px-5 py-4">
+          <div class="text-[11px] text-mut">Điểm AI TB</div>
+          <div id="kpiAvg" class="text-[28px] font-semibold tabular-nums tracking-[-0.03em] text-ink mt-1">--</div>
+        </div>
+        <div class="apple-card px-5 py-4">
+          <div class="text-[11px] text-mut">Set cần xem lại</div>
+          <div id="kpiFlag" class="text-[28px] font-semibold tabular-nums tracking-[-0.03em] text-accent mt-1">0</div>
+        </div>
+        <div class="apple-card px-5 py-4">
+          <div class="text-[11px] text-mut">Từ video thật</div>
+          <div id="kpiReal" class="text-[28px] font-semibold tabular-nums tracking-[-0.03em] text-emerald-700 mt-1">0</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="apple-card p-5 space-y-2">
+          <div class="text-[13px] font-semibold text-ink">Xu hướng điểm form AI</div>
+          <div class="relative h-52"><canvas id="trendChart"></canvas></div>
+        </div>
+        <div class="apple-card p-5 space-y-2">
+          <div class="text-[13px] font-semibold text-ink">Set cần sửa / đau theo bài</div>
+          <div class="relative h-52"><canvas id="faultChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="apple-card overflow-hidden">
+        <div class="px-5 py-4 border-b border-black/[0.06] flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="toggleFlagBtn" class="tonal-btn px-3 py-1 text-[11.5px]">Chỉ hiện set cần sửa</button>
+            <select id="logLiftFilter" class="apple-input px-2.5 py-1 text-[11.5px]">
+              <option value="ALL">Mọi bài tập</option>
+              <option value="Squat">Squat</option>
+              <option value="Deadlift">Deadlift</option>
+              <option value="Bench Press">Bench Press</option>
+              <option value="Lat Pulldown">Lat Pulldown</option>
+            </select>
+            <select id="logSrcFilter" class="apple-input px-2.5 py-1 text-[11.5px]">
+              <option value="ALL">Mọi nguồn</option>
+              <option value="Video">Video</option>
+              <option value="Camera">Camera</option>
+              <option value="Lịch tập">Lịch tập</option>
+              <option value="Mẫu">Mẫu</option>
+            </select>
+          </div>
+          <span id="flagSummary" class="text-[12px] text-mut tabular-nums"></span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-[13px]">
+            <thead class="text-[11px] uppercase tracking-[0.04em] text-mut border-b border-black/[0.06]">
+              <tr>
+                <th class="text-left py-2.5 px-5 font-medium">Ngày</th>
+                <th class="text-left py-2.5 px-5 font-medium">Bài tập</th>
+                <th class="text-left py-2.5 px-5 font-medium">Tải</th>
+                <th class="text-left py-2.5 px-5 font-medium">Điểm AI</th>
+                <th class="text-left py-2.5 px-5 font-medium">Ghi chú</th>
+                <th class="text-right py-2.5 px-5 font-medium">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="logBody" class="divide-y divide-black/[0.045]"></tbody>
+          </table>
+        </div>
+        <div id="logEmpty" class="hidden py-10 text-center space-y-2.5">
+          <p id="logEmptyTxt" class="text-[13px] text-mut">Chưa có set nào.</p>
+          <button type="button" id="logEmptyBtn" class="tonal-btn px-4 py-1.5 text-[12px]">Xóa bộ lọc</button>
+        </div>
+      </div>
+    </section>

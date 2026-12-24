@@ -1,0 +1,132 @@
+<section id="view-plan" class="hidden view-panel max-w-[1160px] mx-auto space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3 px-1">
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 class="text-[26px] font-semibold tracking-[-0.03em] text-ink">Lịch tập cá nhân</h1>
+            <span id="planStageBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-black/[0.045] text-sec">Bước 1 · Khảo sát</span>
+          </div>
+          <p class="text-[14px] text-sec mt-1">Chọn mục tiêu, thiết bị và cảnh báo khớp — tự động lọc bài và đồng bộ sang Camera AI &amp; Nhật ký.</p>
+        </div>
+        <div id="planHeaderActions" class="hidden flex items-center gap-2">
+          <button type="button" id="planShowOptionsBtn" class="tonal-btn px-3.5 py-1.5 text-[12px]">Đổi giáo án</button>
+          <button type="button" id="planRetakeQuizBtn" class="tonal-btn px-3.5 py-1.5 text-[12px]">Làm lại khảo sát</button>
+        </div>
+      </div>
+
+      <!-- STEP 1: WIZARD -->
+      <div id="planWizardPanel" class="apple-card p-6 sm:p-8 max-w-2xl mx-auto space-y-6">
+        <div class="flex items-center justify-between text-[12px] text-mut tabular-nums">
+          <span id="wizStepTxt">Câu 1 / 3</span>
+          <button type="button" id="wizSkipBtn" class="hidden font-medium text-ink underline underline-offset-2">Mở lịch đã lưu</button>
+        </div>
+        <div class="h-1.5 rounded-full bg-black/[0.06] overflow-hidden">
+          <div id="wizProgBar" class="h-full rounded-full bg-ink transition-all duration-300" style="width: 33%;"></div>
+        </div>
+        <div id="wizBody" class="space-y-4"></div>
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="wizBackBtn" class="tonal-btn px-4 py-2 text-[13px]">Quay lại</button>
+          <button type="button" id="wizNextBtn" class="primary-btn px-5 py-2 text-[13px]">Tiếp tục</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: ADVICE -->
+      <div id="planAdvicePanel" class="hidden space-y-4">
+        <div id="adviceGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        <div class="flex items-center justify-end gap-2.5">
+          <button type="button" id="adviceBackBtn" class="tonal-btn px-4 py-2 text-[13px]">Sửa khảo sát</button>
+          <button type="button" id="adviceApplyBtn" class="primary-btn px-5 py-2 text-[13px]">Áp dụng giáo án này</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: ACTIVE 7-DAY PLAN -->
+      <div id="planActivePanel" class="hidden space-y-5">
+        <div id="activeProfileBar" class="flex flex-wrap items-center gap-2"></div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+          <div class="apple-card px-5 py-4">
+            <div class="text-[11px] text-mut">Buổi tập / tuần</div>
+            <div id="planKpiDays" class="text-[28px] font-semibold tabular-nums tracking-[-0.03em] text-ink mt-1">0</div>
+          </div>
+          <div class="apple-card px-5 py-4">
+            <div class="text-[11px] text-mut">Hoàn thành</div>
+            <div id="planKpiDone" class="text-[28px] font-semibold tabular-nums tracking-[-0.03em] text-ink mt-1">0/0</div>
+          </div>
+          <div class="apple-card px-5 py-4">
+            <div class="text-[11px] text-mut">Tổng hiệp / tuần</div>
+            <div id="planKpiSets" class="text-[28px] font-semibold tabular-nums tracking-[-0.03em] text-ink mt-1">0</div>
+          </div>
+          <div class="apple-card px-5 py-4">
+            <div class="text-[11px] text-mut">Volume dự kiến</div>
+            <div id="planKpiVol" class="text-[28px] font-semibold tabular-nums tracking-[-0.03em] text-ink mt-1">0 kg</div>
+          </div>
+        </div>
+
+        <div id="planDayStrip" class="grid grid-cols-7 gap-2"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start">
+          <div class="apple-card p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 id="planDayTitle" class="text-[20px] font-semibold text-ink">Thứ 2</h2>
+                  <span id="planDayBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-black/[0.045] text-sec"></span>
+                </div>
+                <p id="planDayMeta" class="text-[12.5px] text-mut mt-0.5 tabular-nums"></p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="logDayBtn" class="primary-btn px-3.5 py-1.5 text-[12px]">Lưu vào Nhật ký</button>
+                <button type="button" id="toggleDayDoneBtn" class="tonal-btn px-3 py-1.5 text-[12px]">Đánh dấu xong</button>
+                <button type="button" id="clearDayBtn" class="tonal-btn px-3 py-1.5 text-[12px] text-accent">Xóa ngày</button>
+              </div>
+            </div>
+
+            <div id="planDayList" class="space-y-3"></div>
+            <div id="planDayEmpty" class="hidden py-10 text-center text-[13px] text-mut">
+              Ngày nghỉ phục hồi. Chọn bài ở thư viện bên phải nếu muốn thêm.
+            </div>
+          </div>
+
+          <aside class="space-y-4">
+            <div class="apple-card p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold uppercase tracking-[0.05em] text-mut">Đồng hồ nghỉ</span>
+                <span id="restTimerTxt" class="text-[20px] font-semibold tabular-nums text-ink">01:30</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-rest="60" class="tonal-btn px-2.5 py-1 text-[11.5px]">60s</button>
+                <button type="button" data-rest="90" class="tonal-btn active px-2.5 py-1 text-[11.5px]">90s</button>
+                <button type="button" data-rest="120" class="tonal-btn px-2.5 py-1 text-[11.5px]">120s</button>
+                <button type="button" id="restToggleBtn" class="primary-btn ml-auto px-3.5 py-1 text-[11.5px]">Bắt đầu</button>
+              </div>
+            </div>
+
+            <div class="apple-card p-5 space-y-3">
+              <div class="text-[11px] font-semibold uppercase tracking-[0.05em] text-mut">Cảnh báo phục hồi</div>
+              <div id="planWarnings" class="space-y-2"></div>
+              <div id="planMuscleBars" class="space-y-2 pt-2 border-t border-black/[0.06]"></div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Exercise Library -->
+        <div class="apple-card p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-[16px] font-semibold text-ink">Thư viện bài tập (ảnh giải phẫu thật)</h3>
+              <p class="text-[12px] text-mut">Nhấn vào bài để xem kỹ thuật hoặc thêm nhanh vào ngày đang chọn.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="libSearch" type="search" placeholder="Tìm bài tập..." class="apple-input px-3 py-1.5 text-[12.5px] w-44" />
+              <select id="libGroup" class="apple-input px-2.5 py-1.5 text-[12.5px]">
+                <option value="all">Tất cả nhóm cơ</option>
+                <option value="legs">Đùi trước</option>
+                <option value="posterior">Mông / Đùi sau</option>
+                <option value="chest">Ngực</option>
+                <option value="back">Lưng / Xô</option>
+              </select>
+            </div>
+          </div>
+          <div id="libGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+      </div>
+    </section>

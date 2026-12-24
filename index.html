@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FormLab — Biomechanics & AI Form Check</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#F5F5F7',
+            ink: '#1D1D1F',
+            sec: '#6E6E73',
+            mut: '#86868B',
+            accent: '#C93B2B',
+          },
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- TOP FROSTED HEADER -->
+  <header class="sticky top-0 z-30 h-[56px] apple-header px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2 shrink-0">
+      <span class="w-2.5 h-2.5 rounded-full bg-accent"></span>
+      <span class="font-semibold tracking-[-0.025em] text-[16px] text-ink">FormLab</span>
+    </div>
+
+    <div class="pill-track hidden md:inline-flex" id="navPill" role="tablist" aria-label="Điều hướng chính">
+      <span class="pill-thumb" id="navThumb" aria-hidden="true"></span>
+      <button type="button" data-tab="studio" class="pill-btn active px-3.5 py-1 text-[13px]">Phân tích</button>
+      <button type="button" data-tab="live" class="pill-btn px-3.5 py-1 text-[13px]">Camera</button>
+      <button type="button" data-tab="video" class="pill-btn px-3.5 py-1 text-[13px]">Tải video</button>
+      <button type="button" data-tab="plan" class="pill-btn px-3.5 py-1 text-[13px]">Lịch tập</button>
+      <button type="button" data-tab="log" class="pill-btn px-3.5 py-1 text-[13px]">Nhật ký</button>
+    </div>
+
+    <div class="pill-track shrink-0" id="rolePill" role="group" aria-label="Chế độ xem">
+      <span class="pill-thumb" id="roleThumb" aria-hidden="true"></span>
+      <button type="button" data-role="client" class="pill-btn active px-3 py-1 text-[12px]">Học viên</button>
+      <button type="button" data-role="pt" class="pill-btn px-3 py-1 text-[12px]">PT</button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 px-4 sm:px-6 lg:px-10 pt-5 pb-24 md:pb-12">
+
+    <!-- ==================== VIEW 1: STUDIO ==================== -->
+    <section id="view-studio" class="view-panel max-w-[1160px] mx-auto space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="pill-track" id="liftPill" role="tablist" aria-label="Chọn bài tập">
+          <span class="pill-thumb" id="liftThumb" aria-hidden="true"></span>
+          <button type="button" data-lift="squat" class="pill-btn active px-3.5 py-1.5 text-[12.5px]">Squat</button>
+          <button type="button" data-lift="deadlift" class="pill-btn px-3.5 py-1.5 text-[12.5px]">Deadlift</button>
+          <button type="button" data-lift="bench" class="pill-btn px-3.5 py-1.5 text-[12.5px]">Bench Press</button>
+          <button type="button" data-lift="lat" class="pill-btn px-3.5 py-1.5 text-[12.5px]">Lat Pulldown</button>
+        </div>
+
+        <div class="pill-track" id="modePill" role="group" aria-label="Chế độ hiển thị">
+          <span class="pill-thumb" id="modeThumb" aria-hidden="true"></span>
+          <button type="button" data-mode="split" class="pill-btn active px-3 py-1 text-[12px]">Song song</button>
+          <button type="button" data-mode="video" class="pill-btn px-3 py-1 text-[12px]">Video</button>
+          <button type="button" data-mode="anatomy" class="pill-btn px-3 py-1 text-[12px]">Giải phẫu</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-end justify-between gap-2 px-1">
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 id="studioTitle" class="text-[26px] sm:text-[28px] font-semibold tracking-[-0.03em] text-ink">Barbell Back Squat</h1>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-black/[0.045] text-sec">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Dữ liệu mẫu
+            </span>
+          </div>
+          <p id="studioInlineCue" class="text-[14px] text-sec mt-1"></p>
+        </div>
+        <span id="studioMeta" class="text-[12px] text-mut"></span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start">
+        <!-- Studio Media Stage Card -->
+        <div class="apple-card p-4 sm:p-5 space-y-4 min-w-0">
+          <div id="studioStageGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div id="studioVideoPane" class="relative rounded-[18px] bg-[#F5F5F7] overflow-hidden flex flex-col justify-between min-h-[300px]">
+              <div class="flex items-center justify-between px-3.5 pt-3 text-[11.5px] font-medium text-sec">
+                <span id="studioPhaseTxt">Chuẩn bị</span>
+                <span id="studioAngleTxt" class="tabular-nums font-semibold text-ink">175°</span>
+              </div>
+              <div class="relative flex-1 flex items-center justify-center px-2 py-1 min-h-[260px]">
+                <img id="studioPoster" alt="Ảnh minh họa bài tập" class="max-h-[300px] w-auto object-contain rounded-xl" />
+                <video id="studioVideo" playsinline muted loop preload="metadata" class="hidden max-h-[300px] w-auto object-contain rounded-xl"></video>
+              </div>
+              <div class="flex items-center justify-between gap-2 px-3.5 pb-3 text-[11px] text-mut">
+                <span id="studioJointTxt">Góc gối</span>
+                <button type="button" id="studioJumpUploadBtn" class="font-medium text-ink underline underline-offset-2">Tải video thật</button>
+              </div>
+            </div>
+
+            <div id="studioAnatomyPane" class="relative rounded-[18px] bg-[#F5F5F7] overflow-hidden flex flex-col justify-between min-h-[300px]">
+              <div class="flex items-center justify-between px-3.5 pt-3 text-[11.5px] font-medium text-sec">
+                <span>Cơ tác động</span>
+                <span class="text-mut">Start / Peak</span>
+              </div>
+              <div class="flex-1 flex items-center justify-center p-3 min-h-[260px]">
+                <img id="studioAnatomyImg" alt="Ảnh giải phẫu cơ tác động" class="max-h-[280px] w-full object-contain rounded-xl" />
+              </div>
+              <div id="studioMuscleTxt" class="px-3.5 pb-3 text-[11px] text-sec leading-snug"></div>
+            </div>
+          </div>
+
+          <!-- Precision Scrubber & Controls -->
+          <div class="space-y-3 pt-1">
+            <input type="range" id="studioScrub" min="0" max="1000" value="0" class="apple-range" aria-label="Tua khung hình" />
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div id="studioMarkers" class="flex flex-wrap items-center gap-1.5"></div>
+              <span id="studioFrameTxt" class="text-[11.5px] text-mut tabular-nums">Khung 0 / 350 · 0.0 / 14.0s</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-black/[0.06]">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="stepBackBtn" class="tonal-btn px-3 py-1.5 text-[12px]">−1f</button>
+                <button type="button" id="playToggleBtn" class="primary-btn px-4 py-1.5 text-[12px]">Phát</button>
+                <button type="button" id="stepFwdBtn" class="tonal-btn px-3 py-1.5 text-[12px]">+1f</button>
+                <button type="button" id="loopABtn" class="tonal-btn px-3 py-1.5 text-[12px]">Đặt A</button>
+                <button type="button" id="loopBBtn" class="tonal-btn px-3 py-1.5 text-[12px]">Đặt B</button>
+                <button type="button" id="studioMirrorBtn" class="tonal-btn px-3 py-1.5 text-[12px]">Lật gương</button>
+              </div>
+              <div class="flex items-center gap-1" id="speedGroup">
+                <button type="button" data-spd="0.25" class="tonal-btn px-2 py-1 text-[11px]">0.25×</button>
+                <button type="button" data-spd="0.5" class="tonal-btn px-2 py-1 text-[11px]">0.5×</button>
+                <button type="button" data-spd="1" class="tonal-btn active px-2 py-1 text-[11px]">1×</button>
+                <button type="button" data-spd="1.5" class="tonal-btn px-2 py-1 text-[11px]">1.5×</button>
+                <button type="button" data-spd="2" class="tonal-btn px-2 py-1 text-[11px]">2×</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Studio Score & Coaching Sidebar -->
+        <aside class="apple-card p-6 space-y-5">
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-[0.05em] text-mut">Điểm form</div>
+            <div class="flex items-baseline justify-between gap-2 mt-1">
+              <div class="flex items-baseline gap-1">
+                <span id="studioScore" class="text-[44px] leading-none font-semibold tracking-[-0.04em] tabular-nums text-ink">92</span>
+                <span class="text-[15px] text-mut">/100</span>
+              </div>
+              <span id="studioStatusBadge" class="px-2.5 py-1 rounded-full text-[11.5px] font-semibold bg-emerald-50 text-emerald-700">Đạt chuẩn</span>
+            </div>
+            <p id="studioObs" class="text-[13px] text-sec leading-relaxed mt-3"></p>
+          </div>
+
+          <div class="pt-4 border-t border-black/[0.06] space-y-1.5">
+            <div class="text-[11px] font-semibold uppercase tracking-[0.05em] text-mut mb-2">Kịch bản kiểm tra</div>
+            <div id="faultList" class="space-y-1"></div>
+          </div>
+
+          <div class="pt-4 border-t border-black/[0.06] space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[12px] text-sec">Tỷ lệ đòn</span>
+              <div class="inline-flex p-0.5 rounded-full bg-black/[0.05]" id="propGroup">
+                <button type="button" data-prop="short" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium text-sec">Ngắn</button>
+                <button type="button" data-prop="avg" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white text-ink shadow-sm">Vừa</button>
+                <button type="button" data-prop="long" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium text-sec">Dài</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[12px] tabular-nums">
+              <span id="gaugeLabel" class="text-sec">Độ sâu gối</span>
+              <span id="gaugeVal" class="font-semibold text-ink">175°</span>
+            </div>
+            <div class="relative h-2 rounded-full bg-black/[0.06] overflow-hidden">
+              <div id="gaugeZone" class="absolute top-0 bottom-0 bg-emerald-500/35 rounded-full"></div>
+              <div id="gaugeDot" class="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-ink shadow-sm transition-all duration-150"></div>
+            </div>
+            <div class="flex items-center justify-between text-[10.5px] text-mut tabular-nums">
+              <span id="gaugeMin">60°</span>
+              <span id="gaugeTarget">Mục tiêu 60°–100°</span>
+              <span id="gaugeMax">180°</span>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-black/[0.06] space-y-1.5">
+            <div class="text-[11px] font-semibold uppercase tracking-[0.05em] text-accent">Gợi ý sửa ngay</div>
+            <p id="studioCue" class="text-[13px] font-medium text-ink leading-relaxed"></p>
+            <div id="ptNoteWrap" class="hidden pt-2">
+              <label for="ptNoteInput" class="block text-[10.5px] text-mut mb-1">Ghi chú của PT (lưu cục bộ)</label>
+              <textarea id="ptNoteInput" rows="2" placeholder="Nhắc thêm cho học viên ở buổi sau..." class="apple-input w-full px-3 py-2 text-[12px]"></textarea>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-black/[0.06] space-y-2.5">
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="studioWt" class="block text-[10px] text-mut mb-1 pl-1">Tạ (kg)</label>
+                <input id="studioWt" type="number" min="0" max="400" step="2.5" value="70" class="apple-input w-full px-2.5 py-2 text-[12px] tabular-nums" />
+              </div>
+              <div>
+                <label for="studioRpe" class="block text-[10px] text-mut mb-1 pl-1">RPE</label>
+                <select id="studioRpe" class="apple-input w-full px-2 py-2 text-[12px] tabular-nums">
+                  <option>6</option><option>7</option><option selected>8</option><option>9</option><option>10</option>
+                </select>
+              </div>
+              <div>
+                <label for="studioPain" class="block text-[10px] text-mut mb-1 pl-1">Đau</label>
+                <select id="studioPain" class="apple-input w-full px-2 py-2 text-[12px]">
+                  <option>Không</option><option>Gối</option><option>Lưng dưới</option><option>Vai</option><option>Khuỷu</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" id="saveStudioBtn" class="primary-btn w-full min-h-[42px] text-[13px]">Lưu set vào Nhật ký</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: LIVE CAMERA ==================== -->
+    <section id="view-live" class="hidden view-panel max-w-[1160px] mx-auto space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3 px-1">
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 class="text-[26px] font-semibold tracking-[-0.03em] text-ink">Camera trực tiếp</h1>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-black/[0.045] text-sec">
+              <span class="w-1.5 h-1.5 rounded-full bg-mut" id="liveModeDot"></span>
+              <span id="liveModeTxt">Sẵn sàng</span>
+            </span>
+          </div>
+          <p class="text-[14px] text-sec mt-1">Theo dõi tư thế thời gian thực bằng 1€ Filter &amp; đếm rep thích ứng chuẩn y văn.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex items-center p-0.5 rounded-full bg-black/[0.055]" role="group" aria-label="Chế độ giao diện camera">
+            <button type="button" id="camModeMobileBtn" class="px-3 py-1 rounded-full text-[11.5px] font-medium text-sec transition-all">Mobile</button>
+            <button type="button" id="camModeWebBtn" class="px-3 py-1 rounded-full text-[11.5px] font-semibold bg-white text-ink shadow-sm transition-all">PC / Web</button>
+          </div>
+          <button type="button" id="liveVoiceBtn" class="tonal-btn px-3.5 py-1.5 text-[12px]">
+            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+            <span id="liveVoiceTxt">Giọng nói: Tắt</span>
+          </button>
+          <button type="button" id="liveMirrorBtn" class="tonal-btn active px-3.5 py-1.5 text-[12px]">Lật gương</button>
+        </div>
+      </div>
+
+      <div id="liveLayoutGrid" class="live-layout grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start">
+        <div id="liveStageCard" class="apple-card p-4 sm:p-5 space-y-4 min-w-0">
+          <div class="cam-shell">
+            <div id="liveStage" class="cam-stage relative rounded-2xl overflow-hidden bg-[#0B0B0D] min-h-[390px] flex items-center justify-center">
+              <video id="liveVideo" autoplay playsinline muted class="w-full max-h-[460px] object-contain block" style="transform: scaleX(-1);"></video>
+              <canvas id="liveOverlay" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+              <!-- Native Mobile Top Nav -->
+              <div id="mobileTopNav" class="mobile-top-nav hidden absolute top-0 inset-x-0 z-20 pt-5 pb-8 px-6 items-center justify-between">
+                <button type="button" data-mnav="live" class="mobile-top-tab active">QUAY</button>
+                <button type="button" data-mnav="log" class="mobile-top-tab">TIẾN ĐỘ</button>
+                <button type="button" data-mnav="studio" class="mobile-top-tab">HỒ SƠ</button>
+              </div>
+
+              <!-- Mobile Live Stat Pill -->
+              <div id="liveMobileStatPill" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-[11px] font-semibold tabular-nums items-center gap-2 pointer-events-none">
+                <span id="mobRepTxt">0 rep</span>
+                <span class="opacity-40">·</span>
+                <span id="mobAngleTxt">--°</span>
+              </div>
+
+              <!-- Self-Timer Countdown Overlay -->
+              <div id="liveCountdown" class="hidden absolute inset-0 z-30 bg-black/45 backdrop-blur-[2px] flex items-center justify-center pointer-events-none">
+                <span id="liveCountdownNum" class="countdown-num text-[92px] font-bold text-white tabular-nums">3</span>
+              </div>
+
+              <!-- Quiet Desktop HUD -->
+              <div id="liveHud" class="hidden absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 pointer-events-none">
+                <span class="px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-[11px] font-medium tabular-nums inline-flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                  <span id="liveTimer">00:00</span> · <span id="liveFps">0 fps</span>
+                </span>
+                <span id="liveHudAngle" class="px-3 py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-[13px] font-semibold tabular-nums">--°</span>
+              </div>
+
+              <!-- Real-Time Coach Banner -->
+              <div id="liveCoachBanner" class="hidden coach-banner tone-dark absolute bottom-3.5 left-3.5 right-3.5 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:min-w-[300px] sm:max-w-[90%] px-4 py-2.5 flex items-start gap-2.5 pointer-events-none">
+                <span id="liveBannerDot" class="w-2.5 h-2.5 rounded-full bg-zinc-400 shrink-0 mt-1"></span>
+                <div class="min-w-0">
+                  <div id="liveBannerTitle" class="text-[13px] font-semibold leading-tight">Đang chờ nhận diện tư thế...</div>
+                  <div id="liveBannerSub" class="text-[11px] opacity-80 mt-0.5 leading-snug">Đứng vào giữa khung hình để thấy rõ các khớp chính.</div>
+                </div>
+              </div>
+
+              <!-- Calm Pre-Start State -->
+              <div id="liveEmpty" class="absolute inset-0 bg-[#F5F5F7] flex flex-col items-center justify-center text-center px-6 gap-4">
+                <span class="w-14 h-14 rounded-full bg-white flex items-center justify-center" style="box-shadow: var(--elev-pill);">
+                  <i data-lucide="video" class="w-6 h-6 text-ink"></i>
+                </span>
+                <div class="space-y-1 max-w-sm">
+                  <p id="liveEmptyTitle" class="text-[15px] font-semibold text-ink tracking-[-0.015em]">Sẵn sàng bật camera trực tiếp</p>
+                  <p id="liveEmptyDesc" class="text-[13px] text-sec leading-relaxed">Video chỉ xử lý cục bộ ngay trên thiết bị của bạn, không tải lên máy chủ.</p>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-2.5">
+                  <button type="button" id="startLiveBtn" class="primary-btn px-5 py-2.5 text-[13px]">
+                    <i data-lucide="camera" class="w-4 h-4"></i>Bật camera
+                  </button>
+                  <button type="button" id="startLiveSimBtn" class="tonal-btn px-4 py-2.5 text-[13px]">Thử mô phỏng</button>
+                </div>
+                <button type="button" id="liveJumpUploadBtn" class="hidden text-[12px] font-medium text-ink underline underline-offset-2">Không có camera? Chuyển sang Tải video</button>
+              </div>
+
+              <!-- Native Mobile Bottom Record Dock -->
+              <div id="mobileBottomBar" class="mobile-bottom-bar hidden absolute bottom-0 inset-x-0 z-20 pt-10 pb-3 px-7 flex-col items-center gap-4">
+                <button type="button" id="camTimerBtn" class="timer-pill" title="Hẹn giờ trước khi quay">
+                  <i data-lucide="timer" class="w-4 h-4"></i>
+                  <span id="camTimerTxt">0s</span>
+                </button>
+                <div class="w-full flex items-center justify-between max-w-[260px]">
+                  <button type="button" id="camGalleryBtn" class="cam-round-btn" title="Tải video từ thư viện">
+                    <i data-lucide="image" class="w-5 h-5"></i>
+                  </button>
+                  <button type="button" id="camShutterBtn" class="shutter-outer" aria-label="Bắt đầu hoặc dừng quay">
+                    <span class="shutter-inner"></span>
+                  </button>
+                  <button type="button" id="camFlipBtn" class="cam-round-btn" title="Đổi camera trước/sau">
+                    <i data-lucide="switch-camera" class="w-5 h-5"></i>
+                  </button>
+                </div>
+                <div class="home-bar mt-1"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2.5 px-1">
+            <div class="flex items-center gap-2">
+              <button type="button" id="stopLiveBtn" class="hidden primary-btn danger px-4 py-2 text-[12.5px]">
+                <i data-lucide="square" class="w-3.5 h-3.5"></i>Dừng phiên
+              </button>
+              <button type="button" id="switchFacingBtn" class="hidden tonal-btn px-3.5 py-2 text-[12px]">Đổi cam trước/sau</button>
+            </div>
+            <span id="liveStatus" class="text-[12px] text-sec tabular-nums">Chưa bắt đầu.</span>
+          </div>
+
+          <div id="simScenarioBar" class="hidden pt-3 border-t border-black/[0.06] flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] text-mut mr-1">Thử trạng thái:</span>
+            <button type="button" data-simst="active" class="tonal-btn active px-2.5 py-1 text-[11px]">Đang tập</button>
+            <button type="button" data-simst="waiting" class="tonal-btn px-2.5 py-1 text-[11px]">Đang đợi bắt đầu</button>
+            <button type="button" data-simst="no_person" class="tonal-btn px-2.5 py-1 text-[11px]">Chưa thấy người</button>
+            <button type="button" data-simst="out_frame" class="tonal-btn px-2.5 py-1 text-[11px]">Bị cắt khung</button>
+            <button type="button" data-simst="bad_angle" class="tonal-btn px-2.5 py-1 text-[11px]">Góc chưa rõ</button>
+          </div>
+        </div>
+
+        <!-- Live Scientific Coaching Sidebar -->
+        <aside class="apple-card p-6 space-y-5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="liveLift" class="block text-[10px] text-mut mb-1 pl-1">Bài tập</label>
+              <select id="liveLift" class="apple-input w-full px-2.5 py-2 text-[12px]">
+                <option value="squat">Squat (gối)</option>
+                <option value="deadlift">Deadlift (hông)</option>
+                <option value="bench">Bench Press (khuỷu)</option>
+                <option value="lat">Lat Pulldown (khuỷu)</option>
+              </select>
+            </div>
+            <div>
+              <label for="liveSide" class="block text-[10px] text-mut mb-1 pl-1">Bên quay</label>
+              <select id="liveSide" class="apple-input w-full px-2.5 py-2 text-[12px]">
+                <option value="auto">Tự chọn rõ nhất</option>
+                <option value="left">Bên trái</option>
+                <option value="right">Bên phải</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-4 border-t border-black/[0.06]">
+            <div>
+              <div class="text-[11px] text-mut">Góc</div>
+              <div id="liveAngle" class="text-[26px] font-semibold tabular-nums tracking-[-0.03em] text-ink">--°</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-mut">Rep</div>
+              <div id="liveReps" class="text-[26px] font-semibold tabular-nums tracking-[-0.03em] text-ink">0</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-mut">Điểm</div>
+              <div id="liveScore" class="text-[26px] font-semibold tabular-nums tracking-[-0.03em] text-ink">--</div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 -mt-1">
+            <div class="flex items-center justify-between text-[11px] text-mut tabular-nums">
+              <span id="liveProgLabel">Tiến độ rep</span>
+              <span id="liveProgPct">0%</span>
+            </div>
+            <div class="h-2 rounded-full bg-black/[0.06] overflow-hidden">
+              <div id="liveProgBar" class="h-full rounded-full bg-ink transition-all duration-100" style="width: 0%;"></div>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-[10.5px] text-mut tabular-nums">
+              <span id="liveThreshTxt">Mục tiêu: 60°–100°</span>
+              <div class="flex items-center gap-2.5">
+                <button type="button" id="calib3sBtn" class="font-medium text-ink hover:text-accent underline underline-offset-2">Hiệu chuẩn 3s</button>
+                <button type="button" id="resetLiveRepsBtn" class="font-medium text-sec hover:text-ink underline underline-offset-2">Đặt lại rep</button>
+              </div>
+            </div>
+            <div id="liveCalibStatus" class="hidden text-[10.5px] rounded-xl bg-emerald-50 text-emerald-800 px-2.5 py-1.5 tabular-nums"></div>
+            <details class="mt-2 rounded-[14px] bg-black/[0.03] px-3 py-2 text-[11px] leading-relaxed text-sec">
+              <summary class="cursor-pointer font-medium text-ink select-none flex items-center justify-between">
+                <span>Cơ sở khoa học</span>
+                <span class="text-[10px] text-mut font-normal">1€ · PMC</span>
+              </summary>
+              <div id="liveScienceBody" class="mt-2 pt-2 border-t border-black/[0.06] space-y-1.5 text-[10.5px]"></div>
+            </details>
+          </div>
+
+          <div class="pt-4 border-t border-black/[0.06] space-y-2">
+            <div class="text-[11px] font-semibold uppercase tracking-[0.05em] text-mut">Chất lượng khung hình</div>
+            <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[12px] text-sec">
+              <div class="flex items-center gap-2"><span class="check-dot" id="chkBody"></span><span id="chkBodyLbl">Toàn thân</span></div>
+              <div class="flex items-center gap-2"><span class="check-dot" id="chkDist"></span><span>Khoảng cách</span></div>
+              <div class="flex items-center gap-2"><span class="check-dot" id="chkAngle"></span><span id="chkAngleLbl">Góc ngang 90°</span></div>
+              <div class="flex items-center gap-2"><span class="check-dot" id="chkConf"></span><span>Độ rõ khớp</span></div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-black/[0.06] space-y-1.5">
+            <div class="text-[11px] font-semibold uppercase tracking-[0.05em] text-accent">Nhắc tư thế trực tiếp</div>
+            <p id="liveCue" class="text-[13px] leading-relaxed text-ink font-medium">Bật camera hoặc thử mô phỏng để nhận nhắc tư thế tức thì.</p>
+          </div>
+
+          <div class="pt-4 border-t border-black/[0.06] space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="liveWeight" class="block text-[10px] text-mut mb-1 pl-1">Tạ (kg)</label>
+                <input id="liveWeight" type="number" min="0" max="400" step="2.5" value="60" class="apple-input w-full px-2.5 py-2 text-[12px] tabular-nums" />
+              </div>
+              <div>
+                <label for="liveRpe" class="block text-[10px] text-mut mb-1 pl-1">RPE</label>
+                <select id="liveRpe" class="apple-input w-full px-2.5 py-2 text-[12px] tabular-nums">
+                  <option>6</option><option>7</option><option selected>8</option><option>9</option><option>10</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" id="saveLiveBtn" disabled class="primary-btn w-full min-h-[42px] text-[13px]">Lưu buổi live vào Nhật ký</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: VIDEO UPLOAD ==================== -->
+    <section id="view-video" class="hidden view-panel max-w-[1160px] mx-auto space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3 px-1">
+        <div>
+          <h1 class="text-[26px] font-semibold tracking-[-0.03em] text-ink">Phân tích video tải lên</h1>
+          <p class="text-[14px] text-sec mt-1">Tải video MP4/MOV từ máy — dùng chung bộ lọc 1€ Filter &amp; AdaptiveRepCounter như Camera trực tiếp.</p>
+        </div>
+        <span id="mpSideBadge" class="px-3 py-1 rounded-full bg-black/[0.045] text-sec text-[11.5px] font-medium">Tự chọn bên rõ nhất</span>
+      </div>
+
+      <div id="videoErrBox" class="hidden rounded-2xl bg-red-50 text-red-700 px-4 py-3 text-[13px] flex items-center justify-between gap-2">
+        <span id="videoErrTxt"></span>
+        <button type="button" id="dismissVidErr" class="text-xs font-semibold underline">Đóng</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start">
+        <div class="apple-card p-5 space-y-4 min-w-0">
+          <div class="relative rounded-[18px] overflow-hidden bg-[#0B0B0D] min-h-[340px] flex items-center justify-center">
+            <video id="userVideo" playsinline controls class="w-full max-h-[440px] object-contain block"></video>
+            <canvas id="mpOverlay" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+            <span id="mpLiveBadge" class="hidden absolute top-3.5 right-3.5 px-3 py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-[12px] font-semibold tabular-nums">--° · Rep 0</span>
+            <div id="vidEmpty" class="absolute inset-0 bg-[#F5F5F7] flex flex-col items-center justify-center text-center px-6 gap-3">
+              <span class="w-12 h-12 rounded-full bg-white flex items-center justify-center" style="box-shadow: var(--elev-pill);">
+                <i data-lucide="upload" class="w-5 h-5 text-ink"></i>
+              </span>
+              <p class="text-[14px] font-semibold text-ink">Chọn video MP4 hoặc MOV</p>
+              <p class="text-[12.5px] text-sec max-w-xs">Video được xử lý ngay trên trình duyệt, không rời khỏi máy của bạn.</p>
+              <label for="vidFileInput" class="primary-btn px-5 py-2 text-[12.5px] cursor-pointer">Chọn tệp video</label>
+              <input id="vidFileInput" type="file" accept="video/*" class="sr-only" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="vidFileInput" class="tonal-btn px-3.5 py-2 text-[12px] cursor-pointer">Đổi video</label>
+              <button type="button" id="startMpBtn" disabled class="primary-btn px-4 py-2 text-[12.5px]">Bắt đầu quét AI</button>
+              <button type="button" id="stopMpBtn" class="hidden tonal-btn px-3.5 py-2 text-[12px]">Dừng</button>
+            </div>
+            <span id="mpStatus" class="text-[12px] text-sec tabular-nums">Chưa có video.</span>
+          </div>
+
+          <div class="relative h-48 pt-2">
+            <canvas id="mpChart"></canvas>
+          </div>
+        </div>
+
+        <aside class="apple-card p-6 space-y-5">
+          <div>
+            <label for="vidLift" class="block text-[10px] text-mut mb-1 pl-1">Bài tập trong video</label>
+            <select id="vidLift" class="apple-input w-full px-3 py-2 text-[12.5px]">
+              <option value="squat">Squat (gối)</option>
+              <option value="deadlift">Deadlift (hông)</option>
+              <option value="bench">Bench Press (khuỷu)</option>
+              <option value="lat">Lat Pulldown (khuỷu)</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-4 border-t border-black/[0.06]">
+            <div>
+              <div class="text-[11px] text-mut">Góc</div>
+              <div id="mpAngle" class="text-[24px] font-semibold tabular-nums text-ink">--°</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-mut">Rep</div>
+              <div id="mpReps" class="text-[24px] font-semibold tabular-nums text-ink">0</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-mut">Điểm TB</div>
+              <div id="mpScore" class="text-[24px] font-semibold tabular-nums text-ink">--</div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-black/[0.06]">
+            <div class="text-[11px] font-semibold uppercase tracking-[0.05em] text-mut mb-2">Chi tiết từng rep</div>
+            <div class="overflow-x-auto max-h-48 overflow-y-auto">
+              <table class="w-full text-[11.5px] tabular-nums">
+                <thead class="text-mut border-b border-black/[0.06]">
+                  <tr>
+                    <th class="text-left py-1 px-1.5 font-medium">#</th>
+                    <th class="text-right py-1 px-1.5 font-medium">Min</th>
+                    <th class="text-right py-1 px-1.5 font-medium">Max</th>
+                    <th class="text-right py-1 px-1.5 font-medium">Giây</th>
+                    <th class="text-right py-1 px-1.5 font-medium">Đánh giá</th>
+                  </tr>
+                </thead>
+                <tbody id="repTableBody" class="divide-y divide-black/[0.04]">
+                  <tr><td colspan="5" class="py-4 text-center text-mut">Chưa có rep nào</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-black/[0.06] space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="mpWeight" class="block text-[10px] text-mut mb-1 pl-1">Tạ (kg)</label>
+                <input id="mpWeight" type="number" min="0" max="400" step="2.5" value="60" class="apple-input w-full px-2.5 py-2 text-[12px] tabular-nums" />
+              </div>
+              <div>
+                <label for="mpRpe" class="block text-[10px] text-mut mb-1 pl-1">RPE</label>
+                <select id="mpRpe" class="apple-input w-full px-2.5 py-2 text-[12px] tabular-nums">
+                  <option>6</option><option>7</option><option selected>8</option><option>9</option><option>10</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" id="saveMpBtn" disabled class="primary-btn w-full min-h-[42px] text-[13px]">Lưu kết quả vào Nhật ký</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: TRAINING PLAN ==================== -->
+    <section id="view-plan" class="hidden view-panel max-w-[1160px] mx-auto space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3 px-1">
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 class="text-[26px] font-semibold tracking-[-0.03em] text-ink">Lịch tập cá nhân</h1>
+            <span id="planStageBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-black/[0.045] text-sec">Bước 1 · Khảo sát</span>
+          </div>
+          <p class="text-[14px] text-sec mt-1">Chọn mục tiêu, thiết bị và cảnh báo khớp — tự động lọc bài và đồng bộ sang Camera AI &amp; Nhật ký.</p>
+        </div>
+        <div id="planHeaderActions" class="hidden flex items-center gap-2">
+          <button type="button" id="planShowOptionsBtn" class="tonal-btn px-3.5 py-1.5 text-[12px]">Đổi giáo án</button>
+          <button type="button" id="planRetakeQuizBtn" class="tonal-btn px-3.5 py-1.5 text-[12px]">Làm lại khảo sát</button>
+        </div>
+      </div>
+
+      <!-- STEP 1: WIZARD -->
+      <div id="planWizardPanel" class="apple-card p-6 sm:p-8 max-w-2xl mx-auto space-y-6">
+        <div class="flex items-center justify-between text-[12px] text-mut tabular-nums">
+          <span id="wizStepTxt">Câu 1 / 3</span>
+          <button type="button" id="wizSkipBtn" class="hidden font-medium text-ink underline underline-offset-2">Mở lịch đã lưu</button>
+        </div>
+        <div class="h-1.5 rounded-full bg-black/[0.06] overflow-hidden">
+          <div id="wizProgBar" class="h-full rounded-full bg-ink transition-all duration-300" style="width: 33%;"></div>
+        </div>
+        <div id="wizBody" class="space-y-4"></div>
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="wizBackBtn" class="tonal-btn px-4 py-2 text-[13px]">Quay lại</button>
+          <button type="button" id="wizNextBtn" class="primary-btn px-5 py-2 text-[13px]">Tiếp tục</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: ADVICE -->
+      <div id="planAdvicePanel" class="hidden space-y-4">
+        <div id="adviceGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        <div class="flex items-center justify-end gap-2.5">
+          <button type="button" id="adviceBackBtn" class="tonal-btn px-4 py-2 text-[13px]">Sửa khảo sát</button>
+          <button type="button" id="adviceApplyBtn" class="primary-btn px-5 py-2 text-[13px]">Áp dụng giáo án này</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: ACTIVE 7-DAY PLAN -->
+      <div id="planActivePanel" class="hidden space-y-5">
+        <div id="activeProfileBar" class="flex flex-wrap items-center gap-2"></div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+          <div class="apple-card px-5 py-4">
+            <div class="text-[11px] text-mut">Buổi tập / tuần</div>
+            <div id="planKpiDays" class="text-[28px] font-semibold tabular-nums tracking-[-0.03em] text-ink mt-1">0</div>
+          </div>
+          <div class="apple-card px-5 py-4">
+            <div class="text-[11px] text-mut">Hoàn thành</div>
+            <div id="planKpiDone" class="text-[28px] font-semibold tabular-nums tracking-[-0.03em] text-ink mt-1">0/0</div>
+          </div>
+          <div class="apple-card px-5 py-4">
+            <div class="text-[11px] text-mut">Tổng hiệp / tuần</div>
+            <div id="planKpiSets" class="text-[28px] font-semibold tabular-nums tracking-[-0.03em] text-ink mt-1">0</div>
+          </div>
+          <div class="apple-card px-5 py-4">
+            <div class="text-[11px] text-mut">Volume dự kiến</div>
+            <div id="planKpiVol" class="text-[28px] font-semibold tabular-nums tracking-[-0.03em] text-ink mt-1">0 kg</div>
+          </div>
+        </div>
+
+        <div id="planDayStrip" class="grid grid-cols-7 gap-2"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start">
+          <div class="apple-card p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 id="planDayTitle" class="text-[20px] font-semibold text-ink">Thứ 2</h2>
+                  <span id="planDayBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-black/[0.045] text-sec"></span>
+                </div>
+                <p id="planDayMeta" class="text-[12.5px] text-mut mt-0.5 tabular-nums"></p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="logDayBtn" class="primary-btn px-3.5 py-1.5 text-[12px]">Lưu vào Nhật ký</button>
+                <button type="button" id="toggleDayDoneBtn" class="tonal-btn px-3 py-1.5 text-[12px]">Đánh dấu xong</button>
+                <button type="button" id="clearDayBtn" class="tonal-btn px-3 py-1.5 text-[12px] text-accent">Xóa ngày</button>
+              </div>
+            </div>
+
+            <div id="planDayList" class="space-y-3"></div>
+            <div id="planDayEmpty" class="hidden py-10 text-center text-[13px] text-mut">
+              Ngày nghỉ phục hồi. Chọn bài ở thư viện bên phải nếu muốn thêm.
+            </div>
+          </div>
+
+          <aside class="space-y-4">
+            <div class="apple-card p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold uppercase tracking-[0.05em] text-mut">Đồng hồ nghỉ</span>
+                <span id="restTimerTxt" class="text-[20px] font-semibold tabular-nums text-ink">01:30</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-rest="60" class="tonal-btn px-2.5 py-1 text-[11.5px]">60s</button>
+                <button type="button" data-rest="90" class="tonal-btn active px-2.5 py-1 text-[11.5px]">90s</button>
+                <button type="button" data-rest="120" class="tonal-btn px-2.5 py-1 text-[11.5px]">120s</button>
+                <button type="button" id="restToggleBtn" class="primary-btn ml-auto px-3.5 py-1 text-[11.5px]">Bắt đầu</button>
+              </div>
+            </div>
+
+            <div class="apple-card p-5 space-y-3">
+              <div class="text-[11px] font-semibold uppercase tracking-[0.05em] text-mut">Cảnh báo phục hồi</div>
+              <div id="planWarnings" class="space-y-2"></div>
+              <div id="planMuscleBars" class="space-y-2 pt-2 border-t border-black/[0.06]"></div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Exercise Library -->
+        <div class="apple-card p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-[16px] font-semibold text-ink">Thư viện bài tập (ảnh giải phẫu thật)</h3>
+              <p class="text-[12px] text-mut">Nhấn vào bài để xem kỹ thuật hoặc thêm nhanh vào ngày đang chọn.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="libSearch" type="search" placeholder="Tìm bài tập..." class="apple-input px-3 py-1.5 text-[12.5px] w-44" />
+              <select id="libGroup" class="apple-input px-2.5 py-1.5 text-[12.5px]">
+                <option value="all">Tất cả nhóm cơ</option>
+                <option value="legs">Đùi trước</option>
+                <option value="posterior">Mông / Đùi sau</option>
+                <option value="chest">Ngực</option>
+                <option value="back">Lưng / Xô</option>
+              </select>
+            </div>
+          </div>
+          <div id="libGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: LOGBOOK ==================== -->
+    <section id="view-log" class="hidden view-panel max-w-[1160px] mx-auto space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3 px-1">
+        <div>
+          <h1 class="text-[26px] font-semibold tracking-[-0.03em] text-ink">Nhật ký tập luyện</h1>
+          <p id="logPlanSyncTxt" class="text-[14px] text-sec mt-1 tabular-nums">Theo dõi điểm form AI và khối lượng tập cục bộ.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="logJumpPlanBtn" class="tonal-btn px-3.5 py-1.5 text-[12px]">Mở Lịch tập</button>
+          <button type="button" id="csvBtn" class="primary-btn px-4 py-1.5 text-[12px]">Xuất CSV</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+        <div class="apple-card px-5 py-4">
+          <div class="text-[11px] text-mut">Tổng set</div>
+          <div id="kpiTotal" class="text-[28px] font-semibold tabular-nums tracking-[-0.03em] text-ink mt-1">0</div>
+        </div>
+        <div class="apple-card px-5 py-4">
+          <div class="text-[11px] text-mut">Điểm AI TB</div>
+          <div id="kpiAvg" class="text-[28px] font-semibold tabular-nums tracking-[-0.03em] text-ink mt-1">--</div>
+        </div>
+        <div class="apple-card px-5 py-4">
+          <div class="text-[11px] text-mut">Set cần xem lại</div>
+          <div id="kpiFlag" class="text-[28px] font-semibold tabular-nums tracking-[-0.03em] text-accent mt-1">0</div>
+        </div>
+        <div class="apple-card px-5 py-4">
+          <div class="text-[11px] text-mut">Từ video thật</div>
+          <div id="kpiReal" class="text-[28px] font-semibold tabular-nums tracking-[-0.03em] text-emerald-700 mt-1">0</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="apple-card p-5 space-y-2">
+          <div class="text-[13px] font-semibold text-ink">Xu hướng điểm form AI</div>
+          <div class="relative h-52"><canvas id="trendChart"></canvas></div>
+        </div>
+        <div class="apple-card p-5 space-y-2">
+          <div class="text-[13px] font-semibold text-ink">Set cần sửa / đau theo bài</div>
+          <div class="relative h-52"><canvas id="faultChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="apple-card overflow-hidden">
+        <div class="px-5 py-4 border-b border-black/[0.06] flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="toggleFlagBtn" class="tonal-btn px-3 py-1 text-[11.5px]">Chỉ hiện set cần sửa</button>
+            <select id="logLiftFilter" class="apple-input px-2.5 py-1 text-[11.5px]">
+              <option value="ALL">Mọi bài tập</option>
+              <option value="Squat">Squat</option>
+              <option value="Deadlift">Deadlift</option>
+              <option value="Bench Press">Bench Press</option>
+              <option value="Lat Pulldown">Lat Pulldown</option>
+            </select>
+            <select id="logSrcFilter" class="apple-input px-2.5 py-1 text-[11.5px]">
+              <option value="ALL">Mọi nguồn</option>
+              <option value="Video">Video</option>
+              <option value="Camera">Camera</option>
+              <option value="Lịch tập">Lịch tập</option>
+              <option value="Mẫu">Mẫu</option>
+            </select>
+          </div>
+          <span id="flagSummary" class="text-[12px] text-mut tabular-nums"></span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-[13px]">
+            <thead class="text-[11px] uppercase tracking-[0.04em] text-mut border-b border-black/[0.06]">
+              <tr>
+                <th class="text-left py-2.5 px-5 font-medium">Ngày</th>
+                <th class="text-left py-2.5 px-5 font-medium">Bài tập</th>
+                <th class="text-left py-2.5 px-5 font-medium">Tải</th>
+                <th class="text-left py-2.5 px-5 font-medium">Điểm AI</th>
+                <th class="text-left py-2.5 px-5 font-medium">Ghi chú</th>
+                <th class="text-right py-2.5 px-5 font-medium">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="logBody" class="divide-y divide-black/[0.045]"></tbody>
+          </table>
+        </div>
+        <div id="logEmpty" class="hidden py-10 text-center space-y-2.5">
+          <p id="logEmptyTxt" class="text-[13px] text-mut">Chưa có set nào.</p>
+          <button type="button" id="logEmptyBtn" class="tonal-btn px-4 py-1.5 text-[12px]">Xóa bộ lọc</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MOBILE BOTTOM DOCK -->
+  <nav class="mobile-dock md:hidden fixed bottom-0 inset-x-0 z-30 h-[62px] px-2 flex items-center justify-around">
+    <button type="button" data-mtab="studio" class="dock-item active flex flex-col items-center gap-0.5 text-[10.5px]">
+      <i data-lucide="activity" class="w-5 h-5"></i><span>Phân tích</span>
+    </button>
+    <button type="button" data-mtab="live" class="dock-item flex flex-col items-center gap-0.5 text-[10.5px]">
+      <i data-lucide="camera" class="w-5 h-5"></i><span>Camera</span>
+    </button>
+    <button type="button" data-mtab="video" class="dock-item flex flex-col items-center gap-0.5 text-[10.5px]">
+      <i data-lucide="upload" class="w-5 h-5"></i><span>Tải video</span>
+    </button>
+    <button type="button" data-mtab="plan" class="dock-item flex flex-col items-center gap-0.5 text-[10.5px]">
+      <i data-lucide="calendar" class="w-5 h-5"></i><span>Lịch tập</span>
+    </button>
+    <button type="button" data-mtab="log" class="dock-item flex flex-col items-center gap-0.5 text-[10.5px]">
+      <i data-lucide="bar-chart-2" class="w-5 h-5"></i><span>Nhật ký</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: EDIT LOG ENTRY -->
+  <div id="editModal" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-center justify-center p-4">
+    <div class="sheet-panel w-full max-w-sm p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-[17px] font-semibold text-ink">Sửa set tập</h3>
+        <button type="button" id="closeEditModal" class="text-mut hover:text-ink text-xl leading-none">×</button>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="editWeight" class="block text-[11px] text-mut mb-1">Tạ (kg)</label>
+          <input id="editWeight" type="number" min="0" max="400" step="2.5" class="apple-input w-full px-3 py-2 text-[13px] tabular-nums" />
+        </div>
+        <div>
+          <label for="editRpe" class="block text-[11px] text-mut mb-1">RPE</label>
+          <select id="editRpe" class="apple-input w-full px-3 py-2 text-[13px]">
+            <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label for="editPain" class="block text-[11px] text-mut mb-1">Cảm giác đau</label>
+        <select id="editPain" class="apple-input w-full px-3 py-2 text-[13px]">
+          <option>Không</option><option>Gối</option><option>Lưng dưới</option><option>Vai</option><option>Khuỷu</option>
+        </select>
+      </div>
+      <div>
+        <label for="editNote" class="block text-[11px] text-mut mb-1">Ghi chú</label>
+        <textarea id="editNote" rows="2" class="apple-input w-full px-3 py-2 text-[13px]"></textarea>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" id="cancelEditBtn" class="tonal-btn px-4 py-2 text-[12.5px]">Hủy</button>
+        <button type="button" id="saveEditBtn" class="primary-btn px-5 py-2 text-[12.5px]">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EXERCISE DETAIL -->
+  <div id="exModal" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-center justify-center p-4">
+    <div class="sheet-panel w-full max-w-lg p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 id="exModTitle" class="text-[19px] font-semibold text-ink"></h3>
+          <p id="exModMeta" class="text-[12px] text-mut mt-0.5"></p>
+        </div>
+        <button type="button" id="exModClose" class="text-mut hover:text-ink text-xl leading-none">×</button>
+      </div>
+      <div id="exModMedia" class="rounded-2xl overflow-hidden bg-[#F5F5F7] flex items-center justify-center min-h-[200px]"></div>
+      <p id="exModCue" class="text-[13px] text-sec leading-relaxed"></p>
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-black/[0.06]">
+        <button type="button" id="exModCamBtn" class="hidden tonal-btn px-4 py-2 text-[12.5px]">Camera AI</button>
+        <button type="button" id="exModAddBtn" class="primary-btn px-4 py-2 text-[12.5px]">+ Thêm vào ngày đang chọn</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SWAP EXERCISE -->
+  <div id="swapModal" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-center justify-center p-4">
+    <div class="sheet-panel w-full max-w-md p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-[17px] font-semibold text-ink">Đổi bài thay thế</h3>
+        <button type="button" id="swapModClose" class="text-mut hover:text-ink text-xl leading-none">×</button>
+      </div>
+      <div id="swapList" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- DYNAMIC ISLAND TOAST -->
+  <div id="toastHost" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] pointer-events-none"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
