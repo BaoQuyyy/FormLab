@@ -1,0 +1,13 @@
+{
+  "appId": "com.formlab.app",
+  "appName": "FormLab",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "capacitor"
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "allowsLinkPreview": false
+  }
+}

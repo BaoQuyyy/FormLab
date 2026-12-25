@@ -1,6 +1,6 @@
 # Đóng gói FormLab sang iOS (.ipa) bằng GitHub Actions
 
-Workflow build bản production từ source Vite ở thư mục gốc, đồng bộ vào Capacitor rồi đóng gói thành file **`.ipa` (unsigned)** trên GitHub Actions (`macos-latest`) — **không cần máy Mac**.
+Workflow dùng bản HTML đã đóng gói từ `src/formlab_main.html`, đồng bộ vào Capacitor rồi tạo file **`.ipa` (unsigned)** trên GitHub Actions (`macos-15`).
 
 ## Bước 1 — Build và tải IPA
 Push source hoặc chọn workflow **Build FormLab iOS IPA** trong tab **Actions** rồi bấm **Run workflow**.

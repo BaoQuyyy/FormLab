@@ -1,0 +1,16 @@
+{
+  "name": "formlab-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/prepare-vite-entry.mjs && vite",
+    "build": "node scripts/prepare-vite-entry.mjs && vite build",
+    "preview": "vite preview",
+    "test": "node tests/core.test.mjs",
+    "bundle:single": "python3 scripts/build_single_file.py"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

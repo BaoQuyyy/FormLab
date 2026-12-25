@@ -1,0 +1,26 @@
+{
+  "name": "FormLab — AI Form Check",
+  "short_name": "FormLab",
+  "description": "Kiểm tra tư thế tập gym, đếm rep khoa học (1€ Filter, PMC/PubMed) và ghi nhật ký ngay trên điện thoại.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F5F7",
+  "theme_color": "#F5F5F7",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

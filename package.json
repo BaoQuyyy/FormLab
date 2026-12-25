@@ -4,11 +4,11 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "npm run build && vite dist",
+    "build": "node -e \"const fs = require('node:fs'); fs.mkdirSync('dist', { recursive: true }); fs.copyFileSync('src/formlab_main.html', 'dist/index.html')\"",
     "preview": "vite preview",
-    "test": "node tests/core.test.mjs",
-    "bundle:single": "python3 scripts/build_single_file.py"
+    "test": "node src/modular_src/tests/core.test.mjs",
+    "bundle:single": "npm --prefix src/modular_src run bundle:single"
   },
   "devDependencies": {
     "vite": "^6.0.0"

@@ -44,14 +44,25 @@
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
+    html {
+      margin: 0; padding: 0;
+      background: var(--canvas);
+      overflow-y: auto;
+      overflow-x: clip;
+      -webkit-overflow-scrolling: touch;
+      height: auto;
+    }
+    body {
       margin: 0; padding: 0;
       background: var(--canvas);
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
-      overflow-x: hidden;
+      overflow-x: clip;
+      overflow-y: visible;
+      min-height: 100dvh;
+      touch-action: pan-y;
     }
 
     /* Frosted Sticky Header */
@@ -197,7 +208,7 @@
     .check-dot.warn { background: #D97706; }
     .check-dot.err { background: #C93B2B; }
 
-    /* Mobile Record Camera (Edge-to-Edge Dark Viewfinder) */
+    /* Mobile / iPhone Native Full-Screen Camera + PC Phone Preview */
     .live-layout.mobile-frame {
       grid-template-columns: minmax(0, 390px) 1fr;
       justify-content: center;
@@ -208,76 +219,167 @@
     }
     .cam-shell {
       position: relative;
-      background: #0B0B0D;
+      background: #000000;
       border-radius: 20px;
       overflow: hidden;
-      transition: all 300ms var(--spring);
+      transition: border-radius 280ms var(--spring), box-shadow 280ms var(--spring);
     }
     .mobile-frame .cam-shell {
       width: 100%;
       max-width: 390px;
-      aspect-ratio: 9 / 19;
-      max-height: 750px;
+      aspect-ratio: 9 / 19.2;
+      max-height: 780px;
       margin: 0 auto;
-      border-radius: 44px;
+      border-radius: 46px;
       border: 8px solid #1C1C1E;
-      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.30), 0 0 0 1px rgba(255, 255, 255, 0.09) inset;
     }
     .mobile-frame .cam-stage {
       height: 100% !important; min-height: 100% !important;
-      border-radius: 0 !important; background: #0B0B0D !important;
+      border-radius: 0 !important; background: #000000 !important;
     }
     .mobile-frame #liveVideo {
       width: 100% !important; height: 100% !important;
       max-height: none !important; object-fit: cover !important;
     }
+    @media (max-width: 767px) {
+      body.iphone-cam-fullscreen {
+        overflow: hidden !important;
+        touch-action: manipulation;
+        background: #000000 !important;
+      }
+      body.iphone-cam-fullscreen > header,
+      body.iphone-cam-fullscreen .mobile-dock,
+      body.iphone-cam-fullscreen #view-live > div:first-child,
+      body.iphone-cam-fullscreen #view-live aside,
+      body.iphone-cam-fullscreen #liveStageCard > div:not(.cam-shell) {
+        display: none !important;
+      }
+      body.iphone-cam-fullscreen #view-live {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: none !important;
+      }
+      body.iphone-cam-fullscreen #liveStageCard {
+        padding: 0 !important;
+        border-radius: 0 !important;
+        background: #000000 !important;
+        box-shadow: none !important;
+      }
+      body.iphone-cam-fullscreen .cam-shell,
+      body.iphone-cam-fullscreen .mobile-frame .cam-shell {
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 60 !important;
+        width: 100vw !important;
+        height: 100dvh !important;
+        max-width: none !important;
+        max-height: none !important;
+        aspect-ratio: auto !important;
+        margin: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+      }
+      body.iphone-cam-fullscreen .mobile-top-nav {
+        padding-top: max(12px, env(safe-area-inset-top)) !important;
+      }
+      body.iphone-cam-fullscreen .mobile-bottom-bar {
+        padding-bottom: max(14px, env(safe-area-inset-bottom)) !important;
+      }
+      body.iphone-cam-fullscreen #liveMobileStatPill {
+        top: calc(max(12px, env(safe-area-inset-top)) + 48px) !important;
+      }
+    }
+    .mobile-frame #liveEmpty {
+      background: radial-gradient(circle at 50% 38%, #1C1C20 0%, #09090B 72%) !important;
+      color: #FFFFFF !important;
+      padding-bottom: 168px !important;
+    }
+    .mobile-frame #liveEmpty .empty-icon-wrap {
+      background: rgba(255, 255, 255, 0.10) !important;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14) inset !important;
+    }
+    .mobile-frame #liveEmpty .empty-icon-wrap svg { color: #FFFFFF !important; }
+    .mobile-frame #liveEmptyTitle { color: #FFFFFF !important; font-size: 17px !important; }
+    .mobile-frame #liveEmptyDesc { color: rgba(255, 255, 255, 0.65) !important; }
+    .mobile-frame #liveEmpty #startLiveBtn { display: none !important; }
+    .mobile-frame #liveEmpty #startLiveSimBtn {
+      background: rgba(255, 255, 255, 0.14) !important;
+      color: #FFFFFF !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 0.5px solid rgba(255, 255, 255, 0.22);
+    }
+    .mobile-frame #liveJumpUploadBtn { color: rgba(255, 255, 255, 0.85) !important; }
     .mobile-top-nav {
-      background: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0) 100%);
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.28) 70%, rgba(0, 0, 0, 0) 100%);
     }
     .mobile-top-tab {
-      font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
-      text-transform: uppercase; font-style: italic;
-      color: rgba(255, 255, 255, 0.56);
+      font-size: 11.5px; font-weight: 700; letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.55);
       transition: color 180ms var(--ease-apple), transform 180ms var(--ease-apple);
     }
-    .mobile-top-tab.active { color: #FFFFFF; transform: scale(1.04); }
+    .mobile-top-tab.active { color: #FFFFFF; }
+    .mob-glass-chip {
+      background: rgba(18, 18, 22, 0.58);
+      backdrop-filter: saturate(160%) blur(14px);
+      -webkit-backdrop-filter: saturate(160%) blur(14px);
+      border: 0.5px solid rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+    }
+    .mobile-frame #liveHud { display: none !important; }
+    .mobile-frame #liveCoachBanner {
+      left: 14px !important;
+      right: 14px !important;
+      bottom: 162px !important;
+      transform: none !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      padding: 10px 14px !important;
+      border-radius: 16px !important;
+    }
     .mobile-bottom-bar {
-      background: linear-gradient(0deg, rgba(0, 0, 0, 0.84) 0%, rgba(0, 0, 0, 0.34) 68%, rgba(0, 0, 0, 0) 100%);
+      background: linear-gradient(0deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.42) 64%, rgba(0, 0, 0, 0) 100%);
     }
     .shutter-outer {
-      width: 72px; height: 72px; border-radius: 999px;
+      width: 74px; height: 74px; border-radius: 999px;
       border: 4px solid #FFFFFF;
       display: flex; align-items: center; justify-content: center;
       background: transparent;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.42);
       transition: transform 140ms var(--ease-apple);
     }
-    .shutter-outer:active { transform: scale(0.92); }
+    .shutter-outer:active { transform: scale(0.91); }
     .shutter-inner {
-      width: 56px; height: 56px; border-radius: 999px;
+      width: 58px; height: 58px; border-radius: 999px;
       background: #FF3B30;
       transition: all 220ms var(--spring);
     }
     .shutter-outer.recording .shutter-inner { width: 28px; height: 28px; border-radius: 8px; }
     .cam-round-btn {
-      width: 46px; height: 46px; border-radius: 999px;
-      background: #FFFFFF; color: #1D1D1F;
+      width: 48px; height: 48px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92); color: #1D1D1F;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.30);
       transition: transform 140ms var(--ease-apple);
     }
-    .cam-round-btn:active { transform: scale(0.92); }
+    .cam-round-btn:active { transform: scale(0.91); }
     .timer-pill {
       height: 32px; padding: 0 12px; border-radius: 999px;
       background: rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: #FFFFFF; font-size: 11px; font-weight: 600;
-      display: inline-flex; align-items: center; gap: 4px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 0.5px solid rgba(255, 255, 255, 0.18);
+      color: #FFFFFF; font-size: 11.5px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 5px;
       transition: background-color 180ms var(--ease-apple);
     }
-    .timer-pill.has-delay { background: rgba(255, 204, 0, 0.94); color: #1D1D1F; }
-    .home-bar { width: 120px; height: 4.5px; border-radius: 999px; background: rgba(255, 255, 255, 0.85); margin: 0 auto; }
+    .timer-pill.has-delay { background: rgba(255, 204, 0, 0.95); color: #1D1D1F; border-color: transparent; }
+    .home-bar { width: 124px; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.88); margin: 0 auto; }
 
     /* Dynamic Island Toast & Modal Sheet */
     .island-toast {
@@ -321,6 +423,189 @@
       .primary-btn:hover:not(:disabled) { opacity: 0.9; }
       .fault-row:hover:not(.active) { background: rgba(0, 0, 0, 0.025); color: var(--ink); }
     }
+
+
+    /* === CROSS-PLATFORM AUTO-ADAPTIVE FOUNDATION (GitHub Primer + KitFlow + Utopia + Container Queries) === */
+    :root {
+      --fluid-h1: clamp(1.375rem, 1.15rem + 1.0vw, 1.75rem);
+      --fluid-kpi: clamp(1.35rem, 1.1rem + 0.9vw, 1.75rem);
+      --fluid-pad: clamp(0.75rem, 0.5rem + 1.1vw, 1.5rem);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bot: env(safe-area-inset-bottom, 0px);
+      --safe-l: env(safe-area-inset-left, 0px);
+      --safe-r: env(safe-area-inset-right, 0px);
+    }
+    html, body {
+      overscroll-behavior-y: contain;
+      -webkit-tap-highlight-color: transparent;
+    }
+    main > section.view-panel {
+      container-type: inline-size;
+      container-name: panel;
+    }
+    #view-live h1, #view-studio h1, #view-video h1, #view-plan h1, #view-log h1 {
+      font-size: var(--fluid-h1);
+    }
+    /* Primer AAA touch targets automatically activated on touch/coarse-pointer devices */
+    @media (pointer: coarse) {
+      .tonal-btn, .primary-btn, .pill-btn, .plat-pill-btn, .cam-round-btn {
+        min-height: 44px;
+        min-width: 44px;
+      }
+      input, select, textarea {
+        font-size: 16px !important; /* prevents iOS Safari auto-zoom on focus */
+      }
+    }
+    /* Container query fluid reflow inside narrow Canvas/split-screen/foldable panels */
+    @container panel (max-width: 780px) {
+      .cq-stack { grid-template-columns: 1fr !important; }
+    }
+    /* Phone landscape automatic layout (shortest side < 600px, landscape) */
+    body.platform-mobile.is-landscape.tab-live #liveStageCard .cam-shell {
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      border-radius: 0 !important;
+    }
+    body.platform-mobile.is-landscape #mobileBottomBar {
+      top: 0; bottom: 0; left: auto; right: 0; width: 108px;
+      padding: 16px 12px calc(16px + var(--safe-bot)) 12px;
+      flex-direction: column-reverse;
+      justify-content: center;
+      background: linear-gradient(270deg, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0) 100%);
+    }
+    body.platform-mobile.is-landscape #mobileBottomBar > div:nth-child(2) {
+      flex-direction: column-reverse;
+      gap: 18px;
+    }
+    body.platform-mobile.is-landscape .home-bar { display: none; }
+    body.platform-mobile.is-landscape #liveCoachBanner {
+      right: 120px !important;
+      bottom: 16px !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* === SEPARATE PLATFORM SHELLS: PC (body.platform-pc) vs MOBILE (body.platform-mobile) === */
+    body.platform-pc #mobileCompactHeader,
+    body.platform-pc .mobile-dock {
+      display: none !important;
+    }
+    body.platform-pc > header {
+      display: flex !important;
+    }
+
+    body.platform-mobile > header {
+      display: none !important;
+    }
+    body.platform-mobile #mobileCompactHeader {
+      display: flex !important;
+    }
+    body.platform-mobile .mobile-dock {
+      display: flex !important;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      height: calc(62px + env(safe-area-inset-bottom, 0px));
+    }
+    body.platform-mobile main {
+      padding: 12px 12px calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    body.platform-mobile.tab-live #mobileCompactHeader,
+    body.platform-mobile.tab-live .mobile-dock {
+      display: none !important;
+    }
+    body.platform-mobile.tab-live main {
+      padding: 0 !important;
+    }
+    body.platform-mobile .apple-card {
+      border-radius: 20px;
+      padding: 16px;
+    }
+    body.platform-mobile #liveLayoutGrid {
+      grid-template-columns: 1fr !important;
+      gap: 12px;
+    }
+    body.platform-mobile #liveLayoutGrid > aside {
+      margin-top: 4px;
+    }
+    body.platform-mobile #view-studio .lg\:grid-cols-\[1fr_340px\],
+    body.platform-mobile #view-video .lg\:grid-cols-\[1fr_340px\],
+    body.platform-mobile #view-plan .lg\:grid-cols-\[1fr_320px\] {
+      grid-template-columns: 1fr !important;
+    }
+    body.platform-mobile #view-live > div:first-child {
+      display: none !important;
+    }
+    body.platform-mobile #liveStageCard {
+      padding: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    body.platform-mobile #liveStageCard > div:not(.cam-shell) {
+      display: none !important;
+    }
+    body.platform-mobile #liveStageCard .cam-shell {
+      border-radius: 0 !important;
+      border: 0 !important;
+      max-width: none !important;
+      width: 100% !important;
+      height: 100dvh !important;
+      max-height: none !important;
+      aspect-ratio: auto !important;
+      box-shadow: none !important;
+    }
+    /* When previewing the standalone Mobile UI on a PC/wide screen (>= 768px) */
+    @media (min-width: 768px) {
+      body.platform-mobile {
+        background: #E5E5EA !important;
+        max-width: 430px;
+        margin: 0 auto !important;
+        min-height: 100vh;
+        box-shadow: 0 0 0 1px rgba(0,0,0,0.08), 0 24px 72px rgba(0,0,0,0.18);
+        position: relative;
+      }
+      body.platform-mobile #mobileCompactHeader,
+      body.platform-mobile .mobile-dock {
+        max-width: 430px;
+        left: 50% !important;
+        right: auto !important;
+        width: 100%;
+        transform: translateX(-50%);
+      }
+      body.platform-mobile.tab-live #liveStageCard .cam-shell {
+        height: 820px !important;
+        max-height: calc(100vh - 24px) !important;
+        border-radius: 40px !important;
+        border: 8px solid #1C1C1E !important;
+        margin: 12px auto !important;
+      }
+      body.platform-mobile.tab-live #liveLayoutGrid > aside {
+        margin: 0 12px 24px !important;
+      }
+      body.platform-mobile #view-studio .md\:grid-cols-2,
+      body.platform-mobile #view-log .md\:grid-cols-2,
+      body.platform-mobile #view-log .sm\:grid-cols-4 {
+        grid-template-columns: 1fr !important;
+      }
+    }
+    .plat-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-sec);
+      background: rgba(0,0,0,0.045);
+      transition: background-color 180ms var(--ease-apple), color 180ms var(--ease-apple);
+    }
+    .plat-pill-btn:hover { background: rgba(0,0,0,0.08); color: var(--ink); }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
@@ -344,12 +629,26 @@
       <button type="button" data-tab="log" class="pill-btn px-3.5 py-1 text-[13px]">Nhật ký</button>
     </div>
 
-    <div class="pill-track shrink-0" id="rolePill" role="group" aria-label="Chế độ xem">
-      <span class="pill-thumb" id="roleThumb" aria-hidden="true"></span>
-      <button type="button" data-role="client" class="pill-btn active px-3 py-1 text-[12px]">Học viên</button>
-      <button type="button" data-role="pt" class="pill-btn px-3 py-1 text-[12px]">PT</button>
+    <div class="flex items-center gap-2 shrink-0">
+      <div class="pill-track shrink-0" id="rolePill" role="group" aria-label="Chế độ xem">
+        <span class="pill-thumb" id="roleThumb" aria-hidden="true"></span>
+        <button type="button" data-role="client" class="pill-btn active px-3 py-1 text-[12px]">Học viên</button>
+        <button type="button" data-role="pt" class="pill-btn px-3 py-1 text-[12px]">PT</button>
+      </div>
     </div>
   </header>
+
+  <!-- DEDICATED MOBILE PLATFORM COMPACT HEADER (hidden on PC & Camera tab) -->
+  <div id="mobileCompactHeader" class="hidden sticky top-0 z-30 h-[50px] apple-header px-4 items-center justify-between gap-2">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="w-2 h-2 rounded-full bg-accent shrink-0"></span>
+      <span class="font-semibold text-[15px] tracking-[-0.02em] text-ink">FormLab</span>
+      <span id="mobileHeaderTabTxt" class="text-[12px] text-mut truncate">· Phân tích</span>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button type="button" id="mobileRoleToggleBtn" class="plat-pill-btn text-[11px] px-2.5 py-1">HV</button>
+    </div>
+  </div>
 
   <!-- MAIN WORKSPACE -->
   <main class="flex-1 px-4 sm:px-6 lg:px-10 pt-5 pb-24 md:pb-12">
@@ -535,10 +834,6 @@
           <p class="text-[14px] text-sec mt-1">Theo dõi tư thế thời gian thực bằng 1€ Filter &amp; đếm rep thích ứng chuẩn y văn.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <div class="inline-flex items-center p-0.5 rounded-full bg-black/[0.055]" role="group" aria-label="Chế độ giao diện camera">
-            <button type="button" id="camModeMobileBtn" class="px-3 py-1 rounded-full text-[11.5px] font-medium text-sec transition-all">Mobile</button>
-            <button type="button" id="camModeWebBtn" class="px-3 py-1 rounded-full text-[11.5px] font-semibold bg-white text-ink shadow-sm transition-all">PC / Web</button>
-          </div>
           <button type="button" id="liveVoiceBtn" class="tonal-btn px-3.5 py-1.5 text-[12px]">
             <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
             <span id="liveVoiceTxt">Giọng nói: Tắt</span>
@@ -554,18 +849,41 @@
               <video id="liveVideo" autoplay playsinline muted class="w-full max-h-[460px] object-contain block" style="transform: scaleX(-1);"></video>
               <canvas id="liveOverlay" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
 
-              <!-- Native Mobile Top Nav -->
-              <div id="mobileTopNav" class="mobile-top-nav hidden absolute top-0 inset-x-0 z-20 pt-5 pb-8 px-6 items-center justify-between">
-                <button type="button" data-mnav="live" class="mobile-top-tab active">QUAY</button>
-                <button type="button" data-mnav="log" class="mobile-top-tab">TIẾN ĐỘ</button>
-                <button type="button" data-mnav="studio" class="mobile-top-tab">HỒ SƠ</button>
+              <!-- Native iPhone Top Nav (switches cleanly between Idle Tabs and Active Camera HUD) -->
+              <div id="mobileTopNav" class="mobile-top-nav hidden absolute top-0 inset-x-0 z-30 pt-4 pb-8 px-4 flex-col gap-2.5">
+                <div id="mobIdleTopRow" class="w-full flex items-center justify-between px-2">
+                  <button type="button" data-mnav="live" class="mobile-top-tab active">QUAY</button>
+                  <button type="button" data-mnav="log" class="mobile-top-tab">TIẾN ĐỘ</button>
+                  <button type="button" data-mnav="studio" class="mobile-top-tab">HỒ SƠ</button>
+                </div>
+                <div id="mobActiveTopRow" class="hidden w-full items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" id="mobExitCamBtn" class="mob-glass-chip w-9 h-9 rounded-full flex items-center justify-center active:scale-95 transition-transform" aria-label="Đóng camera">
+                      <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                    <span class="mob-glass-chip px-2.5 py-1.5 rounded-full text-[11px] font-semibold tabular-nums inline-flex items-center gap-1.5">
+                      <span class="w-2 h-2 rounded-full bg-[#FF3B30] animate-pulse"></span>
+                      <span id="mobRecTimer">00:00</span>
+                    </span>
+                  </div>
+                  <button type="button" id="mobLiftPickerBtn" class="mob-glass-chip px-3 py-1.5 rounded-full text-[12px] font-semibold inline-flex items-center gap-1 active:scale-95 transition-transform">
+                    <span id="mobLiftTxt">Squat</span>
+                    <span class="text-[9px] opacity-70">▾</span>
+                  </button>
+                  <button type="button" id="mobVoiceToggleBtn" class="mob-glass-chip w-9 h-9 rounded-full flex items-center justify-center active:scale-95 transition-transform" aria-label="Bật/tắt giọng nói">
+                    <i data-lucide="volume-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
               </div>
 
-              <!-- Mobile Live Stat Pill -->
-              <div id="liveMobileStatPill" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-[11px] font-semibold tabular-nums items-center gap-2 pointer-events-none">
-                <span id="mobRepTxt">0 rep</span>
-                <span class="opacity-40">·</span>
-                <span id="mobAngleTxt">--°</span>
+              <!-- Mobile Active Live Rep & Angle Floating Pill (Zero Overlap!) -->
+              <div id="liveMobileStatPill" class="hidden absolute top-[64px] left-1/2 -translate-x-1/2 z-20 mob-glass-chip px-4 py-1.5 rounded-full text-white items-center gap-3 pointer-events-none">
+                <div class="flex items-baseline gap-1 tabular-nums">
+                  <span id="mobRepTxt" class="text-[18px] font-bold leading-none">0</span>
+                  <span class="text-[10px] font-semibold uppercase tracking-wide opacity-70">rep</span>
+                </div>
+                <span class="w-px h-4 bg-white/25"></span>
+                <span id="mobAngleTxt" class="text-[16px] font-semibold tabular-nums leading-none">--°</span>
               </div>
 
               <!-- Self-Timer Countdown Overlay -->
@@ -573,13 +891,22 @@
                 <span id="liveCountdownNum" class="countdown-num text-[92px] font-bold text-white tabular-nums">3</span>
               </div>
 
-              <!-- Quiet Desktop HUD -->
-              <div id="liveHud" class="hidden absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 pointer-events-none">
-                <span class="px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-[11px] font-medium tabular-nums inline-flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
-                  <span id="liveTimer">00:00</span> · <span id="liveFps">0 fps</span>
-                </span>
-                <span id="liveHudAngle" class="px-3 py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-[13px] font-semibold tabular-nums">--°</span>
+              <!-- Quiet Desktop/Mobile HUD -->
+              <div id="liveHud" class="hidden absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 pointer-events-none z-20">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-[11px] font-medium tabular-nums inline-flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                    <span id="liveTimer">00:00</span> · <span id="liveFps">0 fps</span>
+                  </span>
+                  <button type="button" id="openLiftPickerBtn" class="pointer-events-auto px-2.5 py-1 rounded-full bg-white/90 hover:bg-white text-ink text-[11px] font-semibold inline-flex items-center gap-1 shadow-sm transition-transform active:scale-95" title="Đổi bài tập nhanh">
+                    <span id="liveHudLiftTxt">Squat</span>
+                    <span class="text-[9px] text-mut">▾</span>
+                  </button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span id="liveGripBadge" class="hidden px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-[10.5px] font-medium tabular-nums" title="Ước lượng độ rộng tay so với vai (BAD) theo 2D — chính xác nhất khi quay chính diện">Tay: --</span>
+                  <span id="liveHudAngle" class="px-3 py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-[13px] font-semibold tabular-nums">--°</span>
+                </div>
               </div>
 
               <!-- Real-Time Coach Banner -->
@@ -593,7 +920,7 @@
 
               <!-- Calm Pre-Start State -->
               <div id="liveEmpty" class="absolute inset-0 bg-[#F5F5F7] flex flex-col items-center justify-center text-center px-6 gap-4">
-                <span class="w-14 h-14 rounded-full bg-white flex items-center justify-center" style="box-shadow: var(--elev-pill);">
+                <span class="empty-icon-wrap w-14 h-14 rounded-full bg-white flex items-center justify-center" style="box-shadow: var(--elev-pill);">
                   <i data-lucide="video" class="w-6 h-6 text-ink"></i>
                 </span>
                 <div class="space-y-1 max-w-sm">
@@ -611,10 +938,16 @@
 
               <!-- Native Mobile Bottom Record Dock -->
               <div id="mobileBottomBar" class="mobile-bottom-bar hidden absolute bottom-0 inset-x-0 z-20 pt-10 pb-3 px-7 flex-col items-center gap-4">
-                <button type="button" id="camTimerBtn" class="timer-pill" title="Hẹn giờ trước khi quay">
-                  <i data-lucide="timer" class="w-4 h-4"></i>
-                  <span id="camTimerTxt">0s</span>
-                </button>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="camTimerBtn" class="timer-pill" title="Hẹn giờ trước khi quay">
+                    <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+                    <span id="camTimerTxt">0s</span>
+                  </button>
+                  <button type="button" id="mobMirrorChipBtn" class="timer-pill" title="Lật gương camera">
+                    <i data-lucide="flip-horizontal-2" class="w-3.5 h-3.5"></i>
+                    <span>Gương</span>
+                  </button>
+                </div>
                 <div class="w-full flex items-center justify-between max-w-[260px]">
                   <button type="button" id="camGalleryBtn" class="cam-round-btn" title="Tải video từ thư viện">
                     <i data-lucide="image" class="w-5 h-5"></i>
@@ -1081,7 +1414,7 @@
   </main>
 
   <!-- MOBILE BOTTOM DOCK -->
-  <nav class="mobile-dock md:hidden fixed bottom-0 inset-x-0 z-30 h-[62px] px-2 flex items-center justify-around">
+  <nav class="mobile-dock fixed bottom-0 inset-x-0 z-30 h-[62px] px-2 flex items-center justify-around">
     <button type="button" data-mtab="studio" class="dock-item active flex flex-col items-center gap-0.5 text-[10.5px]">
       <i data-lucide="activity" class="w-5 h-5"></i><span>Phân tích</span>
     </button>
@@ -1615,7 +1948,7 @@
     // 4. NAVIGATION & ROLE SWITCHING
     // =========================================================================
     function setTab(id) {
-      if (id !== 'live') stopLiveSession(false);
+      if (id !== 'live') { stopLiveSession(false); document.body.classList.remove('iphone-cam-fullscreen'); }
       if (id !== 'studio') { const sv = document.getElementById('studioVideo'); if (sv && !sv.paused) sv.pause(); st.playing = false; syncPlayBtn(); }
       st.tab = id;
       ['studio', 'live', 'video', 'plan', 'log'].forEach(t => {
@@ -1627,6 +1960,9 @@
       if (id === 'log') renderLog();
       if (id === 'plan') renderPlan();
       if (id === 'live') renderScienceBox(resolveAiLiftId(document.getElementById('liveLift').value));
+      document.body.classList.toggle('tab-live', id === 'live');
+      const mTitleT = document.getElementById('mobileHeaderTabTxt');
+      if (mTitleT) mTitleT.textContent = `· ${(typeof TAB_LABELS_VI !== 'undefined' && TAB_LABELS_VI[id]) || 'Phân tích'}`;
       requestAnimationFrame(syncAllThumbs);
     }
     document.querySelectorAll('#navPill [data-tab]').forEach(b => b.addEventListener('click', () => setTab(b.getAttribute('data-tab'))));
@@ -1635,6 +1971,8 @@
       st.role = b.getAttribute('data-role');
       document.querySelectorAll('#rolePill [data-role]').forEach(x => x.classList.toggle('active', x === b));
       document.getElementById('ptNoteWrap').classList.toggle('hidden', st.role !== 'pt');
+      const mr = document.getElementById('mobileRoleToggleBtn');
+      if (mr) mr.textContent = st.role === 'pt' ? 'PT' : 'HV';
       syncAllThumbs();
     }));
 
@@ -1935,12 +2273,130 @@
     function syncShutterUi() {
       const sh = document.getElementById('camShutterBtn');
       const sp = document.getElementById('liveMobileStatPill');
+      const idleRow = document.getElementById('mobIdleTopRow');
+      const actRow = document.getElementById('mobActiveTopRow');
+      const isMob = camMode === 'mobile';
+      const showActiveMob = isMob && liveActive;
       if (sh) sh.classList.toggle('recording', liveActive);
       if (sp) {
-        sp.classList.toggle('hidden', !(camMode === 'mobile' && liveActive));
-        sp.classList.toggle('inline-flex', camMode === 'mobile' && liveActive);
+        sp.classList.toggle('hidden', !showActiveMob);
+        sp.classList.toggle('inline-flex', showActiveMob);
       }
+      if (idleRow) {
+        idleRow.classList.toggle('hidden', showActiveMob);
+        idleRow.classList.toggle('flex', !showActiveMob);
+      }
+      if (actRow) {
+        actRow.classList.toggle('hidden', !showActiveMob);
+        actRow.classList.toggle('flex', showActiveMob);
+      }
+      const liveTabVisible = !document.getElementById('view-live')?.classList.contains('hidden');
+      const useFullscreen = showActiveMob && liveTabVisible && window.innerWidth < 768;
+      document.body.classList.toggle('iphone-cam-fullscreen', useFullscreen);
+      const ml = document.getElementById('mobLiftTxt');
+      const curId = resolveAiLiftId(document.getElementById('liveLift')?.value || 'squat');
+      if (ml && LIFTS[curId]) ml.textContent = LIFTS[curId].short;
+      try { if (window.lucide) lucide.createIcons(); } catch (e) {}
     }
+
+    // --- Live Grip Width Badge (PMC5968970 Bench Press & PMC12452428 Lat Pulldown) ---
+    function classifyGripRatio(liftId, ratio) {
+      if (!Number.isFinite(ratio) || ratio <= 0) return null;
+      const pct = ratio.toFixed(2);
+      if (liftId === 'bench') {
+        if (ratio >= 2.0) return { text: `Tay ${pct}× vai · Rộng (rủi ro vai)`, cls: 'bg-red-600/90 text-white' };
+        if (ratio >= 1.65) return { text: `Tay ${pct}× vai · Chuẩn ngực`, cls: 'bg-emerald-600/90 text-white' };
+        if (ratio >= 1.45) return { text: `Tay ${pct}× vai · Ít tải vai`, cls: 'bg-emerald-700/85 text-white' };
+        return { text: `Tay ${pct}× vai · Hẹp (tay sau)`, cls: 'bg-black/65 text-white' };
+      }
+      if (liftId === 'lat') {
+        if (ratio > 1.65) return { text: `Tay ${pct}× vai · Rất rộng`, cls: 'bg-amber-600/90 text-white' };
+        if (ratio >= 1.25) return { text: `Tay ${pct}× vai · Rộng ~1.5×`, cls: 'bg-emerald-600/90 text-white' };
+        return { text: `Tay ${pct}× vai · Hẹp ~1.0×`, cls: 'bg-black/65 text-white' };
+      }
+      return null;
+    }
+
+    function updateLiveGripBadge(lm, liftId) {
+      const el = document.getElementById('liveGripBadge');
+      if (!el) return;
+      if (liftId !== 'bench' && liftId !== 'lat') {
+        el.classList.add('hidden');
+        return;
+      }
+      const sL = lm[11], sR = lm[12], wL = lm[15], wR = lm[16];
+      const ok = sL && sR && wL && wR &&
+        (sL.visibility || 0) >= 0.45 && (sR.visibility || 0) >= 0.45 &&
+        (wL.visibility || 0) >= 0.45 && (wR.visibility || 0) >= 0.45;
+      if (!ok) {
+        el.classList.add('hidden');
+        return;
+      }
+      const shDist = Math.hypot(sL.x - sR.x, sL.y - sR.y);
+      const wrDist = Math.hypot(wL.x - wR.x, wL.y - wR.y);
+      if (shDist < 0.04) {
+        el.classList.add('hidden');
+        return;
+      }
+      const res = classifyGripRatio(liftId, wrDist / shDist);
+      if (!res) { el.classList.add('hidden'); return; }
+      el.textContent = res.text;
+      el.className = `px-2.5 py-1 rounded-full backdrop-blur-md text-[10.5px] font-medium tabular-nums ${res.cls}`;
+    }
+
+    // --- Camera Quick Lift Picker Sheet ---
+    function renderLiftPickerList() {
+      const list = document.getElementById('liftPickerList');
+      const sel = document.getElementById('liveLift');
+      if (!list || !sel) return;
+      const cur = resolveAiLiftId(sel.value);
+      list.innerHTML = Object.values(LIFTS).map(ex => {
+        const active = ex.id === cur;
+        return `
+          <button type="button" data-picklift="${ex.id}" class="w-full flex items-center gap-3 p-2.5 rounded-2xl text-left transition-colors ${active ? 'bg-ink text-white' : 'bg-black/[0.035] hover:bg-black/[0.07] text-ink'}">
+            <img src="${ex.anatomy}" alt="${ex.short}" class="w-12 h-12 rounded-xl object-cover bg-white shrink-0 border border-black/[0.06]" />
+            <div class="min-w-0 flex-1">
+              <div class="text-[13.5px] font-semibold leading-tight">${ex.short}</div>
+              <div class="text-[11px] ${active ? 'text-white/75' : 'text-mut'} mt-0.5">${ex.joint} · ${ex.meta}</div>
+            </div>
+            <span class="text-[14px] font-bold px-2 ${active ? 'text-emerald-400' : 'text-transparent'}">✓</span>
+          </button>`;
+      }).join('');
+      list.querySelectorAll('[data-picklift]').forEach(btn => btn.addEventListener('click', () => {
+        const nextId = btn.getAttribute('data-picklift');
+        sel.value = nextId;
+        sel.dispatchEvent(new Event('change'));
+        const txt = document.getElementById('liveHudLiftTxt');
+        if (txt && LIFTS[nextId]) txt.textContent = LIFTS[nextId].short;
+        document.getElementById('liveLiftPickerSheet')?.classList.add('hidden');
+        showToast(`Đã chuyển bài: ${LIFTS[nextId].short}`);
+      }));
+    }
+
+    function openLiftPicker() {
+      renderLiftPickerList();
+      document.getElementById('liveLiftPickerSheet')?.classList.remove('hidden');
+    }
+    function closeLiftPicker() {
+      document.getElementById('liveLiftPickerSheet')?.classList.add('hidden');
+    }
+
+    document.getElementById('openLiftPickerBtn')?.addEventListener('click', openLiftPicker);
+    document.getElementById('closeLiftPickerBtn')?.addEventListener('click', closeLiftPicker);
+    document.getElementById('liveLiftPickerSheet')?.addEventListener('click', e => {
+      if (e.target.id === 'liveLiftPickerSheet') closeLiftPicker();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !document.getElementById('liveLiftPickerSheet')?.classList.contains('hidden')) closeLiftPicker();
+    });
+    document.getElementById('liveLift')?.addEventListener('change', () => {
+      const id = resolveAiLiftId(document.getElementById('liveLift').value);
+      const txt = document.getElementById('liveHudLiftTxt');
+      if (txt && LIFTS[id]) txt.textContent = LIFTS[id].short;
+      const mlt = document.getElementById('mobLiftTxt'); if (mlt && LIFTS[id]) mlt.textContent = LIFTS[id].short;
+      const gb = document.getElementById('liveGripBadge');
+      if (gb && id !== 'bench' && id !== 'lat') gb.classList.add('hidden');
+    });
 
     function applyCamMode(mode) {
       camMode = mode;
@@ -1954,17 +2410,18 @@
       document.getElementById('mobileTopNav').classList.toggle('flex', isMob);
       document.getElementById('mobileBottomBar').classList.toggle('hidden', !isMob);
       document.getElementById('mobileBottomBar').classList.toggle('flex', isMob);
-      document.getElementById('liveHud').style.top = isMob ? '54px' : '14px';
-      document.getElementById('liveCoachBanner').style.bottom = isMob ? '156px' : '14px';
-      document.getElementById('camModeMobileBtn').className = isMob
-        ? 'px-3 py-1 rounded-full text-[11.5px] font-semibold bg-white text-ink shadow-sm transition-all'
-        : 'px-3 py-1 rounded-full text-[11.5px] font-medium text-sec transition-all';
-      document.getElementById('camModeWebBtn').className = !isMob
-        ? 'px-3 py-1 rounded-full text-[11.5px] font-semibold bg-white text-ink shadow-sm transition-all'
-        : 'px-3 py-1 rounded-full text-[11.5px] font-medium text-sec transition-all';
+      document.getElementById('liveHud').style.top = '14px';
+      const isLand = document.body.classList.contains('is-landscape');
+      document.getElementById('liveCoachBanner').style.bottom = (isMob && !isLand) ? '162px' : '14px';
       syncShutterUi();
       try { if (window.lucide) lucide.createIcons(); } catch (e) {}
     }
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 768 || document.getElementById('view-live')?.classList.contains('hidden')) {
+        document.body.classList.remove('iphone-cam-fullscreen');
+      }
+    });
 
     function resetLiveStats() {
       liveReps = 0; liveLastScore = null;
@@ -1975,9 +2432,14 @@
       liveFrames = 0; liveStartTs = performance.now(); liveFpsTs = liveStartTs;
       document.getElementById('liveAngle').textContent = '--°';
       document.getElementById('liveHudAngle').textContent = '--°';
+      const gbR = document.getElementById('liveGripBadge');
+      if (gbR) { gbR.classList.add('hidden'); gbR.textContent = 'Tay: --'; gbR.className = 'hidden px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-[10.5px] font-medium tabular-nums'; }
+      const lpT = document.getElementById('liveHudLiftTxt');
+      const curLidR = resolveAiLiftId(document.getElementById('liveLift')?.value || 'squat');
+      if (lpT && LIFTS[curLidR]) lpT.textContent = LIFTS[curLidR].short;
       document.getElementById('liveReps').textContent = '0';
       document.getElementById('liveScore').textContent = '--';
-      document.getElementById('mobRepTxt').textContent = '0 rep';
+      document.getElementById('mobRepTxt').textContent = '0';
       document.getElementById('mobAngleTxt').textContent = '--°';
       document.getElementById('liveTimer').textContent = '00:00';
       document.getElementById('liveFps').textContent = '0 fps';
@@ -2018,6 +2480,7 @@
       const mm = String(Math.floor(sec / 60)).padStart(2, '0');
       const ss = String(sec % 60).padStart(2, '0');
       document.getElementById('liveTimer').textContent = `${mm}:${ss}`;
+      const mtEl = document.getElementById('mobRecTimer'); if (mtEl) mtEl.textContent = `${mm}:${ss}`;
       liveFrames++;
       if (now - liveFpsTs >= 1000) {
         document.getElementById('liveFps').textContent = `${liveFrames} fps`;
@@ -2084,7 +2547,7 @@
         const ev = evaluateRep(lid, rep.minA, rep.maxA);
         liveReps++; liveLastScore = ev.score;
         document.getElementById('liveReps').textContent = String(liveReps);
-        document.getElementById('mobRepTxt').textContent = `${liveReps} rep`;
+        document.getElementById('mobRepTxt').textContent = String(liveReps);
         document.getElementById('liveScore').textContent = String(ev.score);
         document.getElementById('saveLiveBtn').disabled = false;
         const slowTag = rep.durSec * 1000 > r.slowWarnMs ? ' · rất chậm (>10s)' : '';
@@ -2192,6 +2655,7 @@
               : lid === 'deadlift' ? ang3(lm[useL?11:12], lm[useL?23:24], lm[useL?25:26])
               : ang3(lm[useL?11:12], lm[useL?13:14], lm[useL?15:16]);
             processLiveAngle(rawAng, lid, now / 1000);
+            updateLiveGripBadge(lm, lid);
             applyCoachBanner(evaluatePoseCoach(lm, lid, useL, rawAng));
           } else {
             applyCoachBanner({ tone: 'dark', title: 'Chưa thấy người trong khung hình', sub: 'Bước vào giữa khung camera để bắt đầu nhận diện.', checks: { body: 'err', dist: '', angle: '', conf: 'err' } });
@@ -2205,6 +2669,7 @@
     function startLiveSim() {
       stopLiveSession(false); resetLiveStats();
       liveActive = true; liveSim = true; simState = 'active';
+      syncShutterUi();
       document.getElementById('liveEmpty').classList.add('hidden');
       document.getElementById('liveHud').classList.remove('hidden');
       document.getElementById('liveCoachBanner').classList.remove('hidden');
@@ -2221,6 +2686,7 @@
         if (simState === 'active') {
           const ang = angleAt(LIFTS[lid].faults[0], ((now - simStart) / 3600) % 1);
           processLiveAngle(ang, lid, (now - simStart) / 1000);
+          const gbSim = document.getElementById('liveGripBadge'); if (gbSim) { if (lid === 'bench' || lid === 'lat') { const rSim = lid === 'bench' ? 1.75 : 1.5; const resSim = classifyGripRatio(lid, rSim); if (resSim) { gbSim.textContent = resSim.text; gbSim.className = `px-2.5 py-1 rounded-full backdrop-blur-md text-[10.5px] font-medium tabular-nums ${resSim.cls}`; } } else { gbSim.classList.add('hidden'); } }
         } else if (simState === 'waiting') {
           applyCoachBanner({ tone: 'dark', title: 'Đang đợi bạn bắt đầu...', sub: 'Sẵn sàng ở tư thế chuẩn bị rồi thực hiện rep đầu tiên.', checks: { body: 'ok', dist: 'ok', angle: 'ok', conf: 'ok' } });
         } else if (simState === 'no_person') {
@@ -2250,13 +2716,32 @@
       }, 1000);
     }
 
-    document.getElementById('camModeMobileBtn').addEventListener('click', () => applyCamMode('mobile'));
-    document.getElementById('camModeWebBtn').addEventListener('click', () => applyCamMode('web'));
+    // Camera mode automatically follows device & container size (zero manual toggle buttons).
     document.getElementById('startLiveBtn').addEventListener('click', startRealLive);
     document.getElementById('startLiveSimBtn').addEventListener('click', startLiveSim);
     document.getElementById('stopLiveBtn').addEventListener('click', () => stopLiveSession(true));
     document.getElementById('liveJumpUploadBtn').addEventListener('click', () => setTab('video'));
     document.getElementById('camShutterBtn').addEventListener('click', triggerShutter);
+    document.getElementById('mobExitCamBtn')?.addEventListener('click', () => {
+      stopLiveSession(true);
+      document.body.classList.remove('iphone-cam-fullscreen');
+      syncShutterUi();
+    });
+    document.getElementById('mobLiftPickerBtn')?.addEventListener('click', () => {
+      document.getElementById('openLiftPickerBtn')?.click();
+    });
+    document.getElementById('mobVoiceToggleBtn')?.addEventListener('click', () => {
+      document.getElementById('liveVoiceBtn')?.click();
+      const vb = document.getElementById('mobVoiceToggleBtn');
+      if (vb) { vb.classList.toggle('bg-white', liveVoice); vb.classList.toggle('text-ink', liveVoice); }
+    });
+    document.getElementById('mobMirrorChipBtn')?.addEventListener('click', () => {
+      document.getElementById('liveMirrorBtn')?.click();
+      document.getElementById('mobMirrorChipBtn')?.classList.toggle('has-delay', liveMirror);
+    });
+    window.addEventListener('resize', () => {
+      if (liveActive && camMode === 'mobile') syncShutterUi();
+    });
     document.getElementById('camGalleryBtn').addEventListener('click', () => setTab('video'));
     document.getElementById('camFlipBtn').addEventListener('click', () => {
       liveFacing = liveFacing === 'user' ? 'environment' : 'user';
@@ -3020,11 +3505,100 @@
     if (typeof lucide !== 'undefined') lucide.createIcons();
     renderStudio();
     renderScienceBox('squat');
-    applyCamMode(camMode);
+
+    // --- AUTOMATIC CROSS-PLATFORM ADAPTIVE ENGINE (KitFlow shortestSide + Primer + ResizeObserver) ---
+    const TAB_LABELS_VI = { studio: 'Phân tích', live: 'Camera', video: 'Tải video', plan: 'Lịch tập', log: 'Nhật ký' };
+    const mqCoarse = window.matchMedia('(pointer: coarse) and (hover: none)');
+    const mqStandalone = window.matchMedia('(display-mode: standalone)');
+
+    function detectAdaptiveProfile() {
+      const vw = (window.visualViewport && window.visualViewport.width) || window.innerWidth || 1024;
+      const vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 768;
+      const shortest = Math.min(vw, vh);
+      const isTouchPhone = Boolean(mqCoarse.matches) && shortest < 600;
+      const isPortrait = vh >= vw;
+      const isStandalone = Boolean(mqStandalone.matches);
+      // Narrow window/panel (< 768px) or touch phone (even rotated to landscape!) uses Mobile shell
+      const mode = (vw < 768 || isTouchPhone || (isStandalone && shortest < 600)) ? 'mobile' : 'pc';
+      const screenClass = (vw < 600 || isTouchPhone) ? 'compact' : (vw < 1024 ? 'tablet' : 'desktop');
+      return { mode, screenClass, isLandscape: !isPortrait, isTouch: Boolean(mqCoarse.matches), vw, vh };
+    }
+
+    let platformMode = detectAdaptiveProfile().mode;
+
+    function syncOverlayCanvasSize() {
+      const stg = document.getElementById('liveStage');
+      const ov = document.getElementById('liveOverlay');
+      if (stg && ov) {
+        const cw = Math.max(1, Math.round(stg.clientWidth));
+        const ch = Math.max(1, Math.round(stg.clientHeight));
+        if (ov.width !== cw || ov.height !== ch) { ov.width = cw; ov.height = ch; }
+      }
+    }
+
+    function setPlatform(profileOrMode) {
+      const prof = (typeof profileOrMode === 'string')
+        ? { ...detectAdaptiveProfile(), mode: profileOrMode === 'mobile' ? 'mobile' : 'pc' }
+        : detectAdaptiveProfile();
+      platformMode = prof.mode;
+      document.body.classList.toggle('platform-pc', prof.mode === 'pc');
+      document.body.classList.toggle('platform-mobile', prof.mode === 'mobile');
+      document.body.classList.toggle('is-landscape', prof.isLandscape);
+      document.body.classList.toggle('is-touch', prof.isTouch);
+      document.body.setAttribute('data-screen-class', prof.screenClass);
+      document.body.classList.toggle('tab-live', st.tab === 'live');
+      const mTitle = document.getElementById('mobileHeaderTabTxt');
+      if (mTitle) mTitle.textContent = `· ${TAB_LABELS_VI[st.tab] || 'Phân tích'}`;
+      if (typeof applyCamMode === 'function') {
+        applyCamMode(prof.mode === 'mobile' ? 'mobile' : 'web');
+      }
+      requestAnimationFrame(() => { syncOverlayCanvasSize(); syncAllThumbs(); });
+      try { if (window.lucide) lucide.createIcons(); } catch (e) {}
+    }
+
+    // Live auto-adaptation: window resize, mobile rotation, foldable unfold, split-screen, Canvas panel resize
+    let adaptRaf = null;
+    const scheduleAutoAdapt = () => {
+      if (adaptRaf) cancelAnimationFrame(adaptRaf);
+      adaptRaf = requestAnimationFrame(() => { setPlatform(detectAdaptiveProfile()); adaptRaf = null; });
+    };
+    window.addEventListener('resize', scheduleAutoAdapt, { passive: true });
+    window.addEventListener('orientationchange', scheduleAutoAdapt, { passive: true });
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', scheduleAutoAdapt, { passive: true });
+    if (mqCoarse.addEventListener) mqCoarse.addEventListener('change', scheduleAutoAdapt);
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => { syncOverlayCanvasSize(); });
+      const liveStgEl = document.getElementById('liveStage');
+      if (liveStgEl) ro.observe(liveStgEl);
+    }
+    document.getElementById('mobileRoleToggleBtn')?.addEventListener('click', () => {
+      const next = st.role === 'pt' ? 'client' : 'pt';
+      st.role = next;
+      document.querySelectorAll('#rolePill [data-role]').forEach(x => x.classList.toggle('active', x.getAttribute('data-role') === next));
+      document.getElementById('ptNoteWrap')?.classList.toggle('hidden', next !== 'pt');
+      const mr = document.getElementById('mobileRoleToggleBtn');
+      if (mr) mr.textContent = next === 'pt' ? 'PT' : 'HV';
+      syncAllThumbs();
+    });
+
+    setPlatform(detectAdaptiveProfile());
     renderLog();
     renderPlan();
     updateRestUi();
     requestAnimationFrame(syncAllThumbs);
   </script>
+  <!-- Quick Lift Picker Sheet (Camera HUD) -->
+  <div id="liveLiftPickerSheet" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="liftPickerTitle">
+    <div class="sheet-panel w-full sm:max-w-[400px] rounded-t-[24px] sm:rounded-[24px] p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="liftPickerTitle" class="text-[16px] font-semibold text-ink">Chọn bài tập nhanh</h3>
+          <p class="text-[11.5px] text-mut mt-0.5">Tự động reset bộ lọc 1€ & đếm rep theo bài mới.</p>
+        </div>
+        <button type="button" id="closeLiftPickerBtn" class="w-8 h-8 rounded-full bg-black/[0.05] text-ink hover:bg-black/[0.1] flex items-center justify-center text-[18px]" aria-label="Đóng">×</button>
+      </div>
+      <div id="liftPickerList" class="space-y-2"></div>
+    </div>
+  </div>
 </body>
 </html>
